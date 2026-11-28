@@ -255,7 +255,7 @@
               <button type="button" id="filter-status-active" onclick="setTournamentCatalogFilter('active')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-electricPurple text-white">Activos y próximos</button>
               <button type="button" id="filter-status-history" onclick="setTournamentCatalogFilter('history')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white">Historial</button>
             </div>
-            <span id="tournament-catalog-count" class="px-3 py-1.5 rounded-xl bg-slateDark border border-slateBorder text-xs font-bold text-purple-300">2 torneos disponibles</span>
+            <span id="tournament-catalog-count" class="px-3 py-1.5 rounded-xl bg-slateDark border border-slateBorder text-xs font-bold text-purple-300">0 torneos disponibles</span>
           </div>
         </div>
 
@@ -285,7 +285,7 @@
               <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-extrabold text-emerald-300 uppercase">Torneo Seleccionado</span>
               <span id="active-tourney-meta" class="text-xs text-zinc-400"></span>
             </div>
-            <h2 id="active-tourney-title" class="font-display text-3xl sm:text-4xl font-black uppercase text-white mt-1">Torneo del Pavo 2026</h2>
+            <h2 id="active-tourney-title" class="font-display text-3xl sm:text-4xl font-black uppercase text-white mt-1">Sin torneos activos</h2>
           </div>
 
           <!-- TOURNAMENT SELECTOR + SUB-VIEWS -->
@@ -576,7 +576,7 @@
 
   <!-- OFFLINE STORAGE (INDEXEDDB) & MULTI-DEVICE SYNC MODAL -->
   <div id="offline-sync-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slateDark border border-electricPurple/50 rounded-2xl max-w-lg w-full overflow-hidden purple-glow">
+    <div class="bg-slateDark border border-electricPurple/50 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto purple-glow">
       <div class="p-4 border-b border-slateBorder flex items-center justify-between bg-obsidian">
         <div class="flex items-center gap-2">
           <span class="text-xl">💾</span>
@@ -616,6 +616,19 @@
           <p class="text-[11px] text-zinc-400">Carga un respaldo <code>.json</code> capturado en otro celular en cancha para fusionar nuevos jugadores, asistencias y jugadas al instante.</p>
           <input id="import-offline-json-input" type="file" accept=".json,application/json" onchange="importAndMergeOfflineBackup(event)" class="w-full text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-500" />
         </div>
+
+        <div class="bg-red-950/30 p-4 rounded-xl border border-red-500/40 space-y-2.5">
+          <p class="font-bold text-red-300 uppercase">3. Vaciar Base de Datos (Iniciar desde Cero)</p>
+          <p class="text-[11px] text-zinc-400">Elimina todos los torneos, equipos, jugadores y resultados guardados en este dispositivo para dejar la aplicación limpia.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" onclick="wipeAllApplicationData(true)" class="py-2.5 px-3 rounded-xl bg-red-700 hover:bg-red-600 text-white font-display text-sm font-extrabold uppercase tracking-wider">
+              🧹 Dejar 100% Vacío
+            </button>
+            <button type="button" onclick="restoreSampleDemoData()" class="py-2.5 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-display text-sm font-extrabold uppercase tracking-wider">
+              🎭 Cargar Datos Demo
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -635,15 +648,15 @@
     let pendingPlayerIdDocDataUrl = '';
     let offlinePendingOps = 0;
 
-    function createDefaultState() {
+    function createCleanBlankState() {
       return {
         activeTab: 'home',
         catalogFilter: 'active',
         centerSubView: 'matches',
         refSubView: 'attendance',
         refActiveSide: 'home',
-        activeTournamentId: 't-pavo-2026',
-        selectedGameId: 'g-101',
+        activeTournamentId: '',
+        selectedGameId: '',
         renapoEndpoint: '',
         currentUser: null,
         users: [
@@ -651,127 +664,145 @@
           { id: 'u-2', username: 'torneos', password: '123', role: 'TOURNEY_ADMIN', name: 'Coordinador de Torneos' },
           { id: 'u-3', username: 'arb.torres', password: '123', role: 'REFEREE', name: 'Árbitro Principal Torres' }
         ],
-        tournaments: [
-          {
-            id: 't-pavo-2026',
-            name: 'Torneo del Pavo 2026',
-            league: 'Flag Zone Querétaro',
-            status: 'active',
-            dates: '04 dic 2026 - 06 dic 2026',
-            format: 'Torneo Ráfaga • 5v5 IFAF',
-            venue: 'Unidad Deportiva Maquío, Querétaro',
-            durationLabel: 'Partidos garantizados: 4',
-            categories: [
-              { id: 'cat-var-libre', name: 'Libre Varonil', gender: 'H', minAge: 18, maxAge: 99 },
-              { id: 'cat-fem-libre', name: 'Libre Femenil', gender: 'M', minAge: 18, maxAge: 99 },
-              { id: 'cat-juv-u17', name: 'Juvenil Mixto U-17', gender: 'MIXTO', minAge: 14, maxAge: 17 }
-            ],
-            teams: [
-              { id: 'tm-raptors', name: 'Raptors QRO', code: 'RAP-01', categoryId: 'cat-var-libre', coach: 'Coach Mendoza', color: '#7C3AED' },
-              { id: 'tm-titans', name: 'Titans Bajío', code: 'TIT-02', categoryId: 'cat-var-libre', coach: 'Coach Salazar', color: '#9333EA' }
-            ],
-            players: [
-              {
-                id: 'pl-1',
-                teamId: 'tm-raptors',
-                categoryId: 'cat-var-libre',
-                curp: 'PEGA990315HQTRLN04',
-                name: 'ALEJANDRO PEREZ GARCIA',
-                jersey: '7',
-                pos: 'QB',
-                age: 27,
-                sex: 'H',
-                photoUrl: buildPlayerAvatarSvg('AP', '#3B0764'),
-                idDocUrl: buildIdCardPlaceholderSvg('INE VERIFICADA'),
-                idDocType: 'Identificación Oficial',
-                stats: { pj: 2, pts: 12, yds: 145, td: 1, passTd: 3, int: 0, sacks: 0, flags: 1 }
-              },
-              {
-                id: 'pl-2',
-                teamId: 'tm-raptors',
-                categoryId: 'cat-var-libre',
-                curp: 'AIGM010922HQTRGL08',
-                name: 'MATEO AGUILAR GOMEZ',
-                jersey: '11',
-                pos: 'WR',
-                age: 25,
-                sex: 'H',
-                photoUrl: buildPlayerAvatarSvg('MA', '#1E1B4B'),
-                idDocUrl: buildIdCardPlaceholderSvg('INE VERIFICADA'),
-                idDocType: 'Identificación Oficial',
-                stats: { pj: 2, pts: 18, yds: 112, td: 3, passTd: 0, int: 1, sacks: 0, flags: 3 }
-              },
-              {
-                id: 'pl-3',
-                teamId: 'tm-titans',
-                categoryId: 'cat-var-libre',
-                curp: 'ROGJ970412HNLZRS05',
-                name: 'JOSE RODRIGUEZ GOMEZ',
-                jersey: '24',
-                pos: 'BLITZ',
-                age: 29,
-                sex: 'H',
-                photoUrl: buildPlayerAvatarSvg('JR', '#311042'),
-                idDocUrl: buildIdCardPlaceholderSvg('INE VERIFICADA'),
-                idDocType: 'Identificación Oficial',
-                stats: { pj: 2, pts: 6, yds: 68, td: 1, passTd: 0, int: 2, sacks: 3, flags: 5 }
-              }
-            ],
-            games: [
-              {
-                id: 'g-101',
-                categoryId: 'cat-var-libre',
-                homeTeamId: 'tm-raptors',
-                awayTeamId: 'tm-titans',
-                field: 'Campo 1 • Estadio Principal',
-                schedule: 'Jornada 1 • En Curso',
-                status: 'LIVE',
-                half: 1,
-                halfMinutes: 20,
-                gameSeconds: 845,
-                gameRunning: false,
-                playSeconds: 25,
-                playRunning: false,
-                timeoutSeconds: 0,
-                timeoutRunning: false,
-                homeTimeouts: 2,
-                awayTimeouts: 2,
-                homeScore: 18,
-                awayScore: 12,
-                homeYards: 145,
-                awayYards: 118,
-                attendance: { 'pl-1': true, 'pl-2': true, 'pl-3': true },
-                plays: [
-                  { id: 'p-1', time: '14:05 1M', teamSide: 'home', desc: 'TD Pase #7 → #11 (+22 yds, +6 pts)' }
-                ]
-              }
-            ]
-          },
-          {
-            id: 't-ovoide-2027',
-            name: 'Ovoide Bowl 2027',
-            league: 'LIMFLAG Centro',
-            status: 'upcoming',
-            dates: '15 ene 2027 - 28 feb 2027',
-            format: 'Torneo Regular • 5v5 IFAF',
-            venue: 'Complejo Deportivo Norte, Querétaro',
-            durationLabel: '7 jornadas',
-            categories: [
-              { id: 'cat-ov-mix', name: 'Libre Mixto', gender: 'MIXTO', minAge: 18, maxAge: 99 },
-              { id: 'cat-ov-fem', name: 'Femenil U-21', gender: 'M', minAge: 15, maxAge: 21 }
-            ],
-            teams: [],
-            players: [],
-            games: []
-          }
-        ]
+        tournaments: []
       };
+    }
+
+    function createDefaultState() {
+      return createCleanBlankState();
+    }
+
+    function createDemoSampleTournaments() {
+      return [
+        {
+          id: 't-pavo-2026',
+          name: 'Torneo del Pavo 2026',
+          league: 'Flag Zone Querétaro',
+          status: 'active',
+          dates: '04 dic 2026 - 06 dic 2026',
+          format: 'Torneo Ráfaga • 5v5 IFAF',
+          venue: 'Unidad Deportiva Maquío, Querétaro',
+          durationLabel: 'Partidos garantizados: 4',
+          categories: [
+            { id: 'cat-var-libre', name: 'Libre Varonil', gender: 'H', minAge: 18, maxAge: 99 },
+            { id: 'cat-fem-libre', name: 'Libre Femenil', gender: 'M', minAge: 18, maxAge: 99 },
+            { id: 'cat-juv-u17', name: 'Juvenil Mixto U-17', gender: 'MIXTO', minAge: 14, maxAge: 17 }
+          ],
+          teams: [
+            { id: 'tm-raptors', name: 'Raptors QRO', code: 'RAP-01', categoryId: 'cat-var-libre', coach: 'Coach Mendoza', color: '#7C3AED' },
+            { id: 'tm-titans', name: 'Titans Bajío', code: 'TIT-02', categoryId: 'cat-var-libre', coach: 'Coach Salazar', color: '#9333EA' }
+          ],
+          players: [
+            {
+              id: 'pl-1',
+              teamId: 'tm-raptors',
+              categoryId: 'cat-var-libre',
+              curp: 'PEGA990315HQTRLN04',
+              name: 'ALEJANDRO PEREZ GARCIA',
+              jersey: '7',
+              pos: 'QB',
+              age: 27,
+              sex: 'H',
+              photoUrl: buildPlayerAvatarSvg('AP', '#3B0764'),
+              idDocUrl: buildIdCardPlaceholderSvg('INE VERIFICADA'),
+              idDocType: 'Identificación Oficial',
+              stats: { pj: 2, pts: 12, yds: 145, td: 1, passTd: 3, int: 0, sacks: 0, flags: 1 }
+            },
+            {
+              id: 'pl-2',
+              teamId: 'tm-raptors',
+              categoryId: 'cat-var-libre',
+              curp: 'AIGM010922HQTRGL08',
+              name: 'MATEO AGUILAR GOMEZ',
+              jersey: '11',
+              pos: 'WR',
+              age: 25,
+              sex: 'H',
+              photoUrl: buildPlayerAvatarSvg('MA', '#1E1B4B'),
+              idDocUrl: buildIdCardPlaceholderSvg('INE VERIFICADA'),
+              idDocType: 'Identificación Oficial',
+              stats: { pj: 2, pts: 18, yds: 112, td: 3, passTd: 0, int: 1, sacks: 0, flags: 3 }
+            },
+            {
+              id: 'pl-3',
+              teamId: 'tm-titans',
+              categoryId: 'cat-var-libre',
+              curp: 'ROGJ970412HNLZRS05',
+              name: 'JOSE RODRIGUEZ GOMEZ',
+              jersey: '24',
+              pos: 'BLITZ',
+              age: 29,
+              sex: 'H',
+              photoUrl: buildPlayerAvatarSvg('JR', '#311042'),
+              idDocUrl: buildIdCardPlaceholderSvg('INE VERIFICADA'),
+              idDocType: 'Identificación Oficial',
+              stats: { pj: 2, pts: 6, yds: 68, td: 1, passTd: 0, int: 2, sacks: 3, flags: 5 }
+            }
+          ],
+          games: [
+            {
+              id: 'g-101',
+              categoryId: 'cat-var-libre',
+              homeTeamId: 'tm-raptors',
+              awayTeamId: 'tm-titans',
+              field: 'Campo 1 • Estadio Principal',
+              schedule: 'Jornada 1 • En Curso',
+              status: 'LIVE',
+              half: 1,
+              halfMinutes: 20,
+              gameSeconds: 845,
+              gameRunning: false,
+              playSeconds: 25,
+              playRunning: false,
+              timeoutSeconds: 0,
+              timeoutRunning: false,
+              homeTimeouts: 2,
+              awayTimeouts: 2,
+              homeScore: 18,
+              awayScore: 12,
+              homeYards: 145,
+              awayYards: 118,
+              attendance: { 'pl-1': true, 'pl-2': true, 'pl-3': true },
+              plays: [
+                { id: 'p-1', time: '14:05 1M', teamSide: 'home', desc: 'TD Pase #7 → #11 (+22 yds, +6 pts)' }
+              ]
+            }
+          ]
+        }
+      ];
     }
 
     let state = createDefaultState();
 
     function getActiveTournament() {
+      if (!state.tournaments || !state.tournaments.length) return null;
       return state.tournaments.find(t => t.id === state.activeTournamentId) || state.tournaments[0];
+    }
+
+    function wipeAllApplicationData(askConfirm = true) {
+      if (askConfirm && !confirm('¿Seguro que deseas borrar TODOS los torneos, equipos, jugadores y resultados para dejar la app en blanco?')) {
+        return;
+      }
+      const preservedUser = state.currentUser;
+      state = createCleanBlankState();
+      state.currentUser = preservedUser;
+      offlinePendingOps = 0;
+      try { localStorage.removeItem('flagdesk_state_v1'); } catch (_) {}
+      saveState();
+      closeOfflineSyncModal();
+      renderAll();
+      showToast('🧹 Base de datos vaciada. Lista para crear tu primer torneo oficial.', 'emerald');
+    }
+
+    function restoreSampleDemoData() {
+      const sample = createDemoSampleTournaments();
+      state.tournaments = sample;
+      state.activeTournamentId = sample[0].id;
+      state.selectedGameId = sample[0].games[0].id;
+      saveState();
+      closeOfflineSyncModal();
+      renderAll();
+      showToast('🎭 Datos de demostración cargados.', 'purple');
     }
 
     function openFlagDeskIDB() {
@@ -796,7 +827,7 @@
           req.onsuccess = () => resolve(req.result || null);
           req.onerror = () => resolve(null);
         });
-        if (saved && Array.isArray(saved.tournaments) && saved.tournaments.length) {
+        if (saved && Array.isArray(saved.tournaments)) {
           state = Object.assign(createDefaultState(), saved);
         }
       } catch (err) {
@@ -975,7 +1006,7 @@
       saveState();
       closeAuthModal();
       renderAll();
-      showToast(`Sesión demo iniciada: ${found.name}`, 'emerald');
+      showToast(`Sesión iniciada: ${found.name}`, 'emerald');
     }
 
     function logoutUser() {
@@ -1064,13 +1095,19 @@
 
     function onPlayerCurpInput() {
       const t = getActiveTournament();
+      const banner = document.getElementById('curp-validation-banner');
+      if (!banner) return;
+      if (!t) {
+        banner.className = 'p-3.5 rounded-2xl bg-amber-950/60 border border-amber-500/40 text-amber-200 font-bold';
+        banner.textContent = 'Primero crea un torneo y registra al menos un equipo para inscribir jugadores.';
+        return;
+      }
+
       const curp = (document.getElementById('player-curp-input')?.value || '').toUpperCase().trim();
       const catId = document.getElementById('player-category-select')?.value;
       const cat = t.categories.find(c => c.id === catId);
-      const banner = document.getElementById('curp-validation-banner');
       const idLabel = document.getElementById('id-doc-requirement-label');
       const nameInput = document.getElementById('player-name-input');
-      if (!banner) return;
 
       if (curp.length < 18) {
         banner.className = 'p-3.5 rounded-2xl bg-obsidian border border-slateBorder text-zinc-400';
@@ -1148,6 +1185,8 @@
     function handleRegisterPlayer(e) {
       e.preventDefault();
       const t = getActiveTournament();
+      if (!t || !t.teams.length) return showToast('Primero crea un torneo y registra al menos un equipo.', 'red');
+
       const teamId = document.getElementById('player-team-select').value;
       const categoryId = document.getElementById('player-category-select').value;
       const curp = document.getElementById('player-curp-input').value.toUpperCase().trim();
@@ -1206,6 +1245,8 @@
     function handleRegisterTeam(e) {
       e.preventDefault();
       const t = getActiveTournament();
+      if (!t) return showToast('Primero crea un torneo desde la Consola Maestra (toca 5 veces el logo FLAGDESK).', 'red');
+
       const name = document.getElementById('team-name-input').value.trim();
       const categoryId = document.getElementById('team-category-select').value;
       const coach = document.getElementById('team-coach-input').value.trim();
@@ -1231,6 +1272,10 @@
       const t = getActiveTournament();
       const grid = document.getElementById('teams-directory-grid');
       if (!grid) return;
+      if (!t || !t.teams.length) {
+        grid.innerHTML = `<div class="col-span-full stadium-card rounded-2xl p-6 text-center text-xs text-zinc-400">Aún no hay equipos inscritos${t ? ` en "${t.name}"` : ''}. Usa el formulario de la izquierda para dar de alta el primero.</div>`;
+        return;
+      }
       grid.innerHTML = t.teams.map(tm => {
         const cat = t.categories.find(c => c.id === tm.categoryId);
         const roster = t.players.filter(p => p.teamId === tm.id);
@@ -1289,6 +1334,16 @@
 
       if (countEl) countEl.textContent = `${list.length} torneo${list.length === 1 ? '' : 's'} disponible${list.length === 1 ? '' : 's'}`;
 
+      if (!list.length) {
+        grid.innerHTML = `
+          <div class="col-span-full stadium-card rounded-2xl p-8 text-center space-y-3">
+            <p class="font-display text-2xl font-black uppercase text-white">No hay torneos registrados aún</p>
+            <p class="text-xs text-zinc-400 max-w-md mx-auto">Toca 5 veces el logotipo <strong>FLAGDESK</strong> arriba a la izquierda (o presiona <code>Ctrl+Shift+A</code>) para entrar a tu Consola Maestra y crear tu primer torneo oficial.</p>
+          </div>
+        `;
+        return;
+      }
+
       grid.innerHTML = list.map(t => {
         const isSelected = t.id === state.activeTournamentId;
         const statusBadge = t.status === 'active'
@@ -1323,7 +1378,7 @@
     function selectActiveTournament(id, scrollToCenter = false) {
       state.activeTournamentId = id;
       const t = getActiveTournament();
-      if (t.games.length && !t.games.some(g => g.id === state.selectedGameId)) {
+      if (t && t.games.length && !t.games.some(g => g.id === state.selectedGameId)) {
         state.selectedGameId = t.games[0].id;
       }
       saveState();
@@ -1355,10 +1410,24 @@
       const t = getActiveTournament();
       const titleEl = document.getElementById('active-tourney-title');
       const metaEl = document.getElementById('active-tourney-meta');
+      const scoreGrid = document.getElementById('live-scoreboard-grid');
+      const tbody = document.getElementById('standings-table-body');
+      const leadersBox = document.getElementById('center-view-leaders');
+      const rostersBox = document.getElementById('center-view-rosters');
+
+      if (!t) {
+        if (titleEl) titleEl.textContent = 'Sin torneos activos';
+        if (metaEl) metaEl.textContent = 'Crea tu primer torneo oficial en la Consola Maestra';
+        if (scoreGrid) scoreGrid.innerHTML = `<div class="col-span-full p-6 rounded-2xl bg-obsidian border border-slateBorder text-center text-xs text-zinc-400">Aún no hay torneos ni partidos en la base de datos.</div>`;
+        if (tbody) tbody.innerHTML = '';
+        if (leadersBox) leadersBox.innerHTML = '';
+        if (rostersBox) rostersBox.innerHTML = '';
+        return;
+      }
+
       if (titleEl) titleEl.textContent = t.name;
       if (metaEl) metaEl.textContent = `${t.league} • ${t.venue}`;
 
-      const scoreGrid = document.getElementById('live-scoreboard-grid');
       if (scoreGrid) {
         if (!t.games.length) {
           scoreGrid.innerHTML = `<div class="col-span-full p-6 rounded-2xl bg-obsidian border border-slateBorder text-center text-xs text-zinc-400">No hay partidos programados aún en ${t.name}.</div>`;
@@ -1395,7 +1464,6 @@
         }
       }
 
-      const tbody = document.getElementById('standings-table-body');
       if (tbody) {
         const rows = t.teams.map(tm => {
           let jj = 0, jg = 0, jp = 0, pf = 0, pc = 0, yds = 0;
@@ -1430,7 +1498,6 @@
         `).join('');
       }
 
-      const leadersBox = document.getElementById('center-view-leaders');
       if (leadersBox) {
         const categories = [
           { title: '🔥 Líderes en Puntos', key: 'pts', unit: 'PTS' },
@@ -1454,7 +1521,6 @@
         }).join('');
       }
 
-      const rostersBox = document.getElementById('center-view-rosters');
       if (rostersBox) {
         rostersBox.innerHTML = t.teams.map(tm => {
           const roster = t.players.filter(p => p.teamId === tm.id);
@@ -1493,33 +1559,49 @@
       }
       const t = getActiveTournament();
       box.innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="stadium-card rounded-3xl p-6 space-y-4">
-            <h3 class="font-display text-2xl font-black uppercase text-white">🏆 Crear Nuevo Torneo</h3>
-            <form onsubmit="handleCreateTournament(event)" class="space-y-3 text-xs">
-              <input id="new-tourney-name" type="text" required placeholder="Nombre del Torneo (ej. Copa Querétaro 2027)" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-white" />
-              <input id="new-tourney-league" type="text" required placeholder="Liga / Organizador" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-white" />
-              <input id="new-tourney-venue" type="text" required placeholder="Sede / Campos" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-white" />
-              <button type="submit" class="w-full py-3 rounded-xl bg-electricPurple text-white font-display text-lg font-extrabold uppercase">+ Crear Torneo</button>
-            </form>
+        <div class="space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="stadium-card rounded-3xl p-6 space-y-4">
+              <h3 class="font-display text-2xl font-black uppercase text-white">🏆 Crear Nuevo Torneo</h3>
+              <form onsubmit="handleCreateTournament(event)" class="space-y-3 text-xs">
+                <input id="new-tourney-name" type="text" required placeholder="Nombre del Torneo (ej. Copa Querétaro 2027)" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-white" />
+                <input id="new-tourney-league" type="text" required placeholder="Liga / Organizador" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-white" />
+                <input id="new-tourney-venue" type="text" required placeholder="Sede / Campos" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-white" />
+                <button type="submit" class="w-full py-3 rounded-xl bg-electricPurple text-white font-display text-lg font-extrabold uppercase">+ Crear Torneo</button>
+              </form>
+            </div>
+            <div class="stadium-card rounded-3xl p-6 space-y-4">
+              <h3 class="font-display text-2xl font-black uppercase text-white">📋 Generar Categoría ${t ? `en "${t.name}"` : ''}</h3>
+              ${t ? `
+                <form onsubmit="handleCreateCategory(event)" class="space-y-3 text-xs">
+                  <input id="new-cat-name" type="text" required placeholder="Nombre Categoría (ej. Femenil U-21)" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-white" />
+                  <div class="grid grid-cols-3 gap-2">
+                    <select id="new-cat-gender" class="px-3 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-white">
+                      <option value="H">Solo Varonil (H)</option>
+                      <option value="M">Solo Femenil (M)</option>
+                      <option value="MIXTO">Mixto</option>
+                    </select>
+                    <input id="new-cat-min" type="number" min="4" max="99" value="18" required placeholder="Edad Mín" class="px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-white" />
+                    <input id="new-cat-max" type="number" min="4" max="99" value="99" required placeholder="Edad Máx" class="px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-white" />
+                  </div>
+                  <button type="submit" class="w-full py-3 rounded-xl bg-neonViolet text-white font-display text-lg font-extrabold uppercase">+ Guardar Categoría con Regla CURP</button>
+                </form>
+                <div class="flex flex-wrap gap-1.5 pt-2">
+                  ${t.categories.map(c => `<span class="px-2.5 py-1 rounded-lg bg-obsidian border border-slateBorder text-[11px] text-purple-200">${c.name} (${c.gender} • ${c.minAge}-${c.maxAge}a)</span>`).join('')}
+                </div>
+              ` : '<p class="text-xs text-zinc-400">Crea primero un torneo en el panel izquierdo para agregarle categorías.</p>'}
+            </div>
           </div>
-          <div class="stadium-card rounded-3xl p-6 space-y-4">
-            <h3 class="font-display text-2xl font-black uppercase text-white">📋 Generar Categoría en "${t.name}"</h3>
-            <form onsubmit="handleCreateCategory(event)" class="space-y-3 text-xs">
-              <input id="new-cat-name" type="text" required placeholder="Nombre Categoría (ej. Femenil U-21)" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-white" />
-              <div class="grid grid-cols-3 gap-2">
-                <select id="new-cat-gender" class="px-3 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-white">
-                  <option value="H">Solo Varonil (H)</option>
-                  <option value="M">Solo Femenil (M)</option>
-                  <option value="MIXTO">Mixto</option>
-                </select>
-                <input id="new-cat-min" type="number" min="4" max="99" value="18" required placeholder="Edad Mín" class="px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-white" />
-                <input id="new-cat-max" type="number" min="4" max="99" value="99" required placeholder="Edad Máx" class="px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-white" />
-              </div>
-              <button type="submit" class="w-full py-3 rounded-xl bg-neonViolet text-white font-display text-lg font-extrabold uppercase">+ Guardar Categoría con Regla CURP</button>
-            </form>
-            <div class="flex flex-wrap gap-1.5 pt-2">
-              ${t.categories.map(c => `<span class="px-2.5 py-1 rounded-lg bg-obsidian border border-slateBorder text-[11px] text-purple-200">${c.name} (${c.gender} • ${c.minAge}-${c.maxAge}a)</span>`).join('')}
+
+          <!-- CONTROL DE LIMPIEZA DE BASE DE DATOS -->
+          <div class="stadium-card rounded-3xl p-6 border border-red-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h4 class="font-display text-xl font-black uppercase text-red-300">🧹 Mantenimiento de Base de Datos</h4>
+              <p class="text-xs text-zinc-400">Elimina todos los torneos, equipos, jugadores y marcadores almacenados en este dispositivo para dejar la plataforma en blanco.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button type="button" onclick="wipeAllApplicationData(true)" class="px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-600 text-xs font-extrabold text-white uppercase">Borrar Todo</button>
+              <button type="button" onclick="restoreSampleDemoData()" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-extrabold text-zinc-200 uppercase">Cargar Demo</button>
             </div>
           </div>
         </div>
@@ -1555,6 +1637,7 @@
     function handleCreateCategory(e) {
       e.preventDefault();
       const t = getActiveTournament();
+      if (!t) return;
       const name = document.getElementById('new-cat-name').value.trim();
       const gender = document.getElementById('new-cat-gender').value;
       const minAge = parseInt(document.getElementById('new-cat-min').value, 10);
@@ -1580,6 +1663,10 @@
         return;
       }
       const t = getActiveTournament();
+      if (!t || t.teams.length < 2) {
+        box.innerHTML = `<div class="stadium-card rounded-3xl p-8 max-w-lg mx-auto text-center text-xs text-zinc-400">Para programar un partido necesitas tener un torneo activo y al menos 2 equipos inscritos en el Módulo 2.</div>`;
+        return;
+      }
       box.innerHTML = `
         <div class="stadium-card rounded-3xl p-6 max-w-2xl mx-auto space-y-4">
           <h3 class="font-display text-2xl font-black uppercase text-white">📅 Programar Nuevo Partido en "${t.name}"</h3>
@@ -1611,6 +1698,7 @@
     function handleScheduleGame(e) {
       e.preventDefault();
       const t = getActiveTournament();
+      if (!t) return;
       const homeTeamId = document.getElementById('sched-home').value;
       const awayTeamId = document.getElementById('sched-away').value;
       if (homeTeamId === awayTeamId) return showToast('Selecciona dos equipos distintos.', 'red');
@@ -1656,16 +1744,16 @@
             <span class="text-4xl">⏱️</span>
             <h2 class="font-display text-3xl font-black uppercase text-white">Módulo 5 • Panel de Árbitros</h2>
             <p class="text-xs text-zinc-400">Acceso exclusivo para oficiales: incluye <strong>Pase de Lista Visual</strong> (rostro + identificación) y <strong>Cronómetro IFAF</strong> con reloj de 25s, tiempos fuera de 30s y captura rápida por # de jersey.</p>
-            <button onclick="quickRoleLogin('REFEREE')" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display text-lg font-extrabold uppercase">⚡ Entrar Directo como Árbitro Demo</button>
+            <button onclick="quickRoleLogin('REFEREE')" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display text-lg font-extrabold uppercase">⚡ Entrar Directo como Árbitro</button>
           </div>
         `;
         return;
       }
 
       const t = getActiveTournament();
-      const game = t.games.find(g => g.id === state.selectedGameId) || t.games[0];
-      if (!game) {
-        box.innerHTML = `<div class="stadium-card rounded-3xl p-8 text-center text-xs text-zinc-400">No hay partidos en este torneo. Programa uno en Módulo 2.</div>`;
+      const game = t?.games.find(g => g.id === state.selectedGameId) || t?.games[0];
+      if (!t || !game) {
+        box.innerHTML = `<div class="stadium-card rounded-3xl p-8 text-center text-xs text-zinc-400">No hay partidos programados todavía. Crea un torneo, inscribe 2 equipos y programa un partido en Módulo 1.</div>`;
         return;
       }
 
@@ -1838,6 +1926,7 @@
 
     function togglePlayerAttendance(gameId, playerId) {
       const t = getActiveTournament();
+      if (!t) return;
       const game = t.games.find(g => g.id === gameId);
       const player = t.players.find(p => p.id === playerId);
       if (!game || !player) return;
@@ -1851,6 +1940,7 @@
 
     function markAllTeamPresent(gameId, teamId) {
       const t = getActiveTournament();
+      if (!t) return;
       const game = t.games.find(g => g.id === gameId);
       if (!game) return;
       game.attendance = game.attendance || {};
@@ -1866,7 +1956,7 @@
     }
 
     function startGame25s(gameId) {
-      const g = getActiveTournament().games.find(x => x.id === gameId);
+      const g = getActiveTournament()?.games.find(x => x.id === gameId);
       if (!g) return;
       g.playSeconds = 25;
       g.playRunning = true;
@@ -1876,7 +1966,7 @@
     }
 
     function snapPlay(gameId) {
-      const g = getActiveTournament().games.find(x => x.id === gameId);
+      const g = getActiveTournament()?.games.find(x => x.id === gameId);
       if (!g) return;
       g.gameRunning = true;
       g.playRunning = false;
@@ -1885,7 +1975,7 @@
     }
 
     function stopPlayAndReset25(gameId) {
-      const g = getActiveTournament().games.find(x => x.id === gameId);
+      const g = getActiveTournament()?.games.find(x => x.id === gameId);
       if (!g) return;
       g.playSeconds = 25;
       g.playRunning = true;
@@ -1894,7 +1984,7 @@
     }
 
     function toggleHalf(gameId) {
-      const g = getActiveTournament().games.find(x => x.id === gameId);
+      const g = getActiveTournament()?.games.find(x => x.id === gameId);
       if (!g) return;
       g.half = g.half === 1 ? 2 : 1;
       g.gameSeconds = g.halfMinutes * 60;
@@ -1908,7 +1998,7 @@
     }
 
     function callTeamTimeout(gameId, side) {
-      const g = getActiveTournament().games.find(x => x.id === gameId);
+      const g = getActiveTournament()?.games.find(x => x.id === gameId);
       if (!g) return;
       if (side === 'home' && g.homeTimeouts > 0) g.homeTimeouts--;
       else if (side === 'away' && g.awayTimeouts > 0) g.awayTimeouts--;
@@ -1924,6 +2014,7 @@
 
     function recordJerseyPlay(gameId, type) {
       const t = getActiveTournament();
+      if (!t) return;
       const g = t.games.find(x => x.id === gameId);
       if (!g) return;
       const side = state.refActiveSide;
@@ -2028,6 +2119,7 @@
 
     function openPlayerProfileModal(playerId) {
       const t = getActiveTournament();
+      if (!t) return;
       const p = t.players.find(x => x.id === playerId);
       if (!p) return;
       const team = t.teams.find(tm => tm.id === p.teamId);
@@ -2141,6 +2233,9 @@
               (incT.players || []).forEach(pl => { if (!localT.players.some(x => x.curp === pl.curp)) localT.players.push(pl); });
             }
           });
+          if (!state.activeTournamentId && state.tournaments.length) {
+            state.activeTournamentId = state.tournaments[0].id;
+          }
           saveState();
           renderAll();
           closeOfflineSyncModal();
@@ -2195,18 +2290,29 @@
     function populateSelectors() {
       const t = getActiveTournament();
       const gSel = document.getElementById('global-tournament-select');
+      const teamCatSel = document.getElementById('team-category-select');
+      const plTeamSel = document.getElementById('player-team-select');
+      const plCatSel = document.getElementById('player-category-select');
+
+      if (!t) {
+        if (gSel) gSel.innerHTML = `<option value="">Sin torneos</option>`;
+        if (teamCatSel) teamCatSel.innerHTML = `<option value="">Crea un torneo primero</option>`;
+        if (plTeamSel) plTeamSel.innerHTML = `<option value="">Sin equipos</option>`;
+        if (plCatSel) plCatSel.innerHTML = `<option value="">Sin categorías</option>`;
+        return;
+      }
+
       if (gSel) {
         gSel.innerHTML = state.tournaments.map(tour => `<option value="${tour.id}" ${tour.id === t.id ? 'selected' : ''}>${tour.name}</option>`).join('');
       }
-      const teamCatSel = document.getElementById('team-category-select');
       if (teamCatSel) {
         teamCatSel.innerHTML = t.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
       }
-      const plTeamSel = document.getElementById('player-team-select');
       if (plTeamSel) {
-        plTeamSel.innerHTML = t.teams.map(tm => `<option value="${tm.id}">${tm.name} (${tm.code})</option>`).join('');
+        plTeamSel.innerHTML = t.teams.length
+          ? t.teams.map(tm => `<option value="${tm.id}">${tm.name} (${tm.code})</option>`).join('')
+          : `<option value="">Registra un equipo primero</option>`;
       }
-      const plCatSel = document.getElementById('player-category-select');
       if (plCatSel) {
         plCatSel.innerHTML = t.categories.map(c => `<option value="${c.id}">${c.name} (${c.gender} • ${c.minAge}-${c.maxAge}a)</option>`).join('');
       }
