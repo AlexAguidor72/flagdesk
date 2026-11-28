@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="fdDarkBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E1035"/>
+      <stop offset="100%" stop-color="#0B0914"/>
+    </linearGradient>
+    <linearGradient id="fdAccent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C084FC"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#fdDarkBg)"/>
+  <rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="#5B189A" stroke-width="6"/>
+
+  <path d="M256 76 L396 124 V246 C396 346 334 414 256 446 C178 414 116 346 116 246 V124 Z" fill="none" stroke="url(#fdAccent)" stroke-width="24" stroke-linejoin="round"/>
+
+  <g transform="translate(324, 134) rotate(-36)">
+    <ellipse cx="0" cy="0" rx="46" ry="26" fill="#0B0914" stroke="url(#fdAccent)" stroke-width="11"/>
+    <line x1="-18" y1="0" x2="18" y2="0" stroke="url(#fdAccent)" stroke-width="6" stroke-linecap="round"/>
+    <line x1="-11" y1="-7" x2="-11" y2="7" stroke="url(#fdAccent)" stroke-width="5" stroke-linecap="round"/>
+    <line x1="0" y1="-7" x2="0" y2="7" stroke="url(#fdAccent)" stroke-width="5" stroke-linecap="round"/>
+    <line x1="11" y1="-7" x2="11" y2="7" stroke="url(#fdAccent)" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <line x1="336" y1="106" x2="354" y2="48" stroke="url(#fdAccent)" stroke-width="11" stroke-linecap="round"/>
+  <polygon points="354,54 434,92 343,104" fill="url(#fdAccent)"/>
+  <circle cx="370" cy="83" r="6" fill="#FFFFFF"/>
+
+  <g transform="skewX(-12) translate(56, 0)">
+    <path d="M138 176 H274 L264 214 H182 L176 238 H246 L237 274 H167 L154 328 H108 Z" fill="#FFFFFF"/>
+    <path d="M276 204 H356 C404 204 426 232 414 282 C402 332 366 358 316 358 H238 Z M308 242 L290 320 H322 C348 320 366 306 373 280 C379 256 368 242 342 242 Z" fill="url(#fdAccent)"/>
+  </g>
+</svg>
