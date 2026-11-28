@@ -461,8 +461,10 @@
                 <label class="block font-bold text-zinc-300 mb-1">Posición</label>
                 <select id="player-pos-input" class="w-full px-2 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-white">
                   <option value="QB">QB</option>
+                  <option value="C">C (Centro)</option>
                   <option value="WR">WR</option>
                   <option value="RB">RB</option>
+                  <option value="LB">LB</option>
                   <option value="DB">DB</option>
                   <option value="BLITZ">BLITZ</option>
                 </select>
@@ -1863,12 +1865,12 @@
                   </div>
                   <div class="flex flex-col items-center">
                     <img src="${getTeamLogoSrc(away)}" alt="${away.name}" class="w-12 h-12 rounded-2xl object-cover border border-purple-400/40 bg-slateDark mb-1.5 shadow" />
-                    <p class="font-display text-lg sm:text-xl font-black uppercase text-white leading-tight">${away.name}</p>
-                    <p class="text-[10px] text-purple-300 mt-0.5">TF: ${'●'.repeat(g.awayTimeouts || 0)}${'○'.repeat(Math.max(0, 2 - (g.awayTimeouts || 0)))}</p>
-                  </div>
-                </div>
-                <div class="text-[11px] text-zinc-400 border-t border-slateBorder/70 pt-2">
-                  Última jugada: <span class="text-zinc-200">${plays[0]?.desc || 'Inicio de encuentro'}</span>
+                <div class="text-[11px] text-zinc-400 border-t border-slateBorder/70 pt-2 flex flex-wrap items-center justify-between gap-2">
+                  <span>Última jugada: <span class="text-zinc-200">${plays[0]?.desc || 'Inicio de encuentro'}</span></span>
+                  ${g.mvpPlayerId ? (() => {
+                    const mvp = players.find(x => x.id === g.mvpPlayerId);
+                    return mvp ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-[10px] font-extrabold text-amber-300">🏅 MVP: #${mvp.jersey} ${mvp.name.split(' ')[0]}</span>` : '';
+                  })() : ''}
                 </div>
               </div>
             `;
@@ -1917,7 +1919,40 @@
           { title: '🎯 Pases de Touchdown', key: 'passTd', unit: 'TD' },
           { title: '🛡️ Intercepciones', key: 'int', unit: 'INT' }
         ];
-        leadersBox.innerHTML = categories.map(c => {
+        const mvpGames = games.filter(g => g.mvpPlayerId);
+        const mvpBannerHtml = `
+          <div class="col-span-full rounded-2xl bg-gradient-to-r from-amber-950/50 via-obsidian to-royalPurple/30 border border-amber-500/50 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-display text-xl font-black uppercase text-amber-300">🏅 MVPs Oficiales de Partido</h4>
+              <span class="text-[11px] text-amber-200/80 font-bold">${mvpGames.length} partido(s) con MVP</span>
+            </div>
+            ${mvpGames.length ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                ${mvpGames.map(g => {
+                  const mvp = players.find(p => p.id === g.mvpPlayerId);
+                  if (!mvp) return '';
+                  const tm = teams.find(x => x.id === mvp.teamId);
+                  const h = teams.find(x => x.id === g.homeTeamId)?.name || 'Local';
+                  const a = teams.find(x => x.id === g.awayTeamId)?.name || 'Visita';
+                  return `
+                    <div onclick="openPlayerProfileModal('${mvp.id}')" class="p-3 rounded-xl bg-obsidian/90 border border-amber-400/40 hover:border-amber-300 cursor-pointer flex items-center gap-3">
+                      <img src="${mvp.photoUrl}" class="w-12 h-12 rounded-xl object-cover border border-amber-400/60 shrink-0" />
+                      <div class="min-w-0 flex-1">
+                        <span class="px-2 py-0.5 rounded bg-amber-500/20 text-[10px] font-extrabold text-amber-300">🏅 MVP • ${g.schedule || 'Jornada'}</span>
+                        <p class="font-bold text-xs text-white truncate mt-1">#${mvp.jersey} ${mvp.name} (${mvp.pos})</p>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                          <img src="${getTeamLogoSrc(tm)}" class="w-4 h-4 rounded object-cover" />
+                          <p class="text-[10px] text-zinc-400 truncate">${tm?.name || ''} • ${h} ${g.homeScore}-${g.awayScore} ${a}</p>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : '<p class="text-xs text-zinc-400">Aún no se han publicado MVPs en los encuentros de este torneo.</p>'}
+          </div>
+        `;
+        leadersBox.innerHTML = mvpBannerHtml + categories.map(c => {
           const top = [...players].sort((a, b) => (b.stats?.[c.key] || 0) - (a.stats?.[c.key] || 0)).slice(0, 4);
           return `
             <div class="rounded-2xl bg-obsidian/90 backdrop-blur-sm border border-slateBorder p-4 space-y-2.5">
@@ -2353,23 +2388,23 @@
                 <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 text-xs">
                   <div>
                     <label class="block text-[10px] font-bold text-zinc-400 mb-1"># Lanza</label>
-                    <input id="ref-j-throw" type="number" placeholder="QB" class="w-full px-2 py-2 rounded-xl bg-obsidian border border-slateBorder font-numeric text-center text-white" />
+                    <input id="ref-j-throw" type="number" placeholder="Cualq." class="w-full px-2 py-2 rounded-xl bg-obsidian border border-slateBorder font-numeric text-center text-white" />
                   </div>
                   <div>
                     <label class="block text-[10px] font-bold text-zinc-400 mb-1"># Recibe</label>
-                    <input id="ref-j-catch" type="number" placeholder="WR" class="w-full px-2 py-2 rounded-xl bg-obsidian border border-slateBorder font-numeric text-center text-white" />
+                    <input id="ref-j-catch" type="number" placeholder="Cualq." class="w-full px-2 py-2 rounded-xl bg-obsidian border border-slateBorder font-numeric text-center text-white" />
                   </div>
                   <div>
                     <label class="block text-[10px] font-bold text-zinc-400 mb-1"># Corre</label>
-                    <input id="ref-j-run" type="number" placeholder="RB" class="w-full px-2 py-2 rounded-xl bg-obsidian border border-slateBorder font-numeric text-center text-white" />
+                    <input id="ref-j-run" type="number" placeholder="Cualq." class="w-full px-2 py-2 rounded-xl bg-obsidian border border-slateBorder font-numeric text-center text-white" />
                   </div>
                   <div>
                     <label class="block text-[10px] font-bold text-zinc-400 mb-1"># INT</label>
-                    <input id="ref-j-int" type="number" placeholder="DEF" class="w-full px-2 py-2 rounded-xl bg-obsidian border border-slateBorder font-numeric text-center text-white" />
+                    <input id="ref-j-int" type="number" placeholder="Cualq." class="w-full px-2 py-2 rounded-xl bg-obsidian border border-slateBorder font-numeric text-center text-white" />
                   </div>
                   <div>
                     <label class="block text-[10px] font-bold text-zinc-400 mb-1"># Sack</label>
-                    <input id="ref-j-sack" type="number" placeholder="BLZ" class="w-full px-2 py-2 rounded-xl bg-obsidian border border-slateBorder font-numeric text-center text-white" />
+                    <input id="ref-j-sack" type="number" placeholder="Cualq." class="w-full px-2 py-2 rounded-xl bg-obsidian border border-slateBorder font-numeric text-center text-white" />
                   </div>
                   <div>
                     <label class="block text-[10px] font-bold text-purple-300 mb-1">📏 Yardas</label>
@@ -2377,17 +2412,73 @@
                   </div>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs pt-1">
-                  <button onclick="recordJerseyPlay('${game.id}', 'TD_PASS')" class="p-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-extrabold text-white">🎯 Pase TD (+6)</button>
-                  <button onclick="recordJerseyPlay('${game.id}', 'TD_RUN')" class="p-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 font-extrabold text-white">🏃 Corrida TD (+6)</button>
-                  <button onclick="recordJerseyPlay('${game.id}', 'YARDS')" class="p-3 rounded-xl bg-electricPurple hover:bg-electricPurpleHover font-extrabold text-white">📏 Avance Yardas</button>
-                  <button onclick="recordJerseyPlay('${game.id}', 'XP1')" class="p-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-extrabold text-white">➕ Punto Extra (+1)</button>
-                  <button onclick="recordJerseyPlay('${game.id}', 'INT')" class="p-3 rounded-xl bg-amber-600 hover:bg-amber-500 font-extrabold text-white">🛡️ Intercepción</button>
-                  <button onclick="recordJerseyPlay('${game.id}', 'SACK')" class="p-3 rounded-xl bg-rose-600 hover:bg-rose-500 font-extrabold text-white">💥 Sack QB</button>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs pt-1">
+                  <button onclick="recordJerseyPlay('${game.id}', 'TD_PASS')" class="p-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-extrabold text-white">🎯 Pase TD (+6)</button>
+                  <button onclick="recordJerseyPlay('${game.id}', 'TD_RUN')" class="p-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 font-extrabold text-white">🏃 Corrida TD (+6)</button>
+                  <button onclick="recordJerseyPlay('${game.id}', 'TRY1')" class="p-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-extrabold text-white">1️⃣ Try 1 Pt (5 yds)</button>
+                  <button onclick="recordJerseyPlay('${game.id}', 'TRY2')" class="p-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 font-extrabold text-white">2️⃣ Try 2 Pts (10 yds)</button>
+                  <button onclick="recordJerseyPlay('${game.id}', 'YARDS')" class="p-2.5 rounded-xl bg-electricPurple hover:bg-electricPurpleHover font-extrabold text-white">📏 Avance Yardas</button>
+                  <button onclick="recordJerseyPlay('${game.id}', 'INT')" class="p-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 font-extrabold text-white">🛡️ Intercepción</button>
+                  <button onclick="recordJerseyPlay('${game.id}', 'SACK')" class="p-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 font-extrabold text-white">💥 Sack QB</button>
+                  <button onclick="recordJerseyPlay('${game.id}', 'SAFETY')" class="p-2.5 rounded-xl bg-cyan-700 hover:bg-cyan-600 font-extrabold text-white">🚨 Safety (+2)</button>
+                </div>
+
+                <!-- CASTIGOS OFICIALES REGLAMENTO IFAF 2023 -->
+                <div class="p-3.5 rounded-2xl bg-obsidian border border-amber-500/40 space-y-2 text-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-amber-300 uppercase">🟨 Castigos Oficiales IFAF 2023</span>
+                    <span class="text-[10px] text-zinc-400">Aplica al equipo activo arriba</span>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                    <select id="ref-penalty-select" class="sm:col-span-7 px-2.5 py-2 rounded-xl bg-slateDark border border-slateBorder text-white text-xs">
+                      <optgroup label="Castigos de 5 Yardas (IFAF 2023)">
+                        <option value="False Start (Salida en Falso)|-5|Repite Down">False Start — Salida en Falso (-5 yds)</option>
+                        <option value="Offside / Encroachment (Invasión Neutral)|5|Repite Down">Offside / Invasión Zona Neutral (+5 yds)</option>
+                        <option value="Delay of Game (Retraso de Juego)|-5|Repite Down">Delay of Game — Retraso de Juego (-5 yds)</option>
+                        <option value="Illegal Motion / Shift (Movimiento Ilegal)|-5|Repite Down">Illegal Motion / Shift (-5 yds)</option>
+                        <option value="Illegal Snap / Center Infraction|-5|Repite Down">Illegal Snap — Infracción del Centro (-5 yds)</option>
+                        <option value="Illegal Forward Pass (Pase Adelantado Ilegal)|-5|Pérdida de Down">Illegal Forward Pass (-5 yds + Pérdida Down)</option>
+                        <option value="Intentional Grounding|-5|Pérdida de Down">Intentional Grounding (-5 yds + Pérdida Down)</option>
+                        <option value="Illegal Rush (Rush Ilegal < 7 yds)|5|1er Down Automático">Illegal Rush — Blitzer &lt; 7 yds (+5 yds + 1st Down)</option>
+                        <option value="Illegal Substitution (Sustitución Ilegal)|-5|Repite Down">Illegal Substitution (-5 yds)</option>
+                      </optgroup>
+                      <optgroup label="Castigos de 10 Yardas (IFAF 2023)">
+                        <option value="Flag Guarding (Protección de Bandera)|-10|Desde punto de foul + Pérdida Down">Flag Guarding — Protección de Bandera (-10 yds)</option>
+                        <option value="Offensive Holding (Sujetando Ofensivo)|-10|Repite Down">Offensive Holding — Sujetando (-10 yds)</option>
+                        <option value="Offensive Pass Interference (OPI)|-10|Pérdida de Down">Offensive Pass Interference (-10 yds)</option>
+                        <option value="Defensive Pass Interference (DPI)|10|1er Down Automático">Defensive Pass Interference (+10 yds + 1st Down)</option>
+                        <option value="Illegal Contact / Holding Defensivo|10|1er Down Automático">Illegal Contact / Holding Defensivo (+10 yds + 1st Down)</option>
+                        <option value="Roughing the Passer (Rudeza al Pasador)|10|1er Down Automático">Roughing the Passer (+10 yds + 1st Down)</option>
+                        <option value="Unnecessary Roughness (Rudeza Innecesaria)|-10|1er Down Automático">Unnecessary Roughness (10 yds)</option>
+                        <option value="Unsportsmanlike Conduct (Conducta Antideportiva)|-10|Advertencia / Expulsión">Unsportsmanlike Conduct (10 yds)</option>
+                        <option value="Stripping / Illegal Flag Pull|10|1er Down Automático">Stripping / Jalón Ilegal de Bandera (+10 yds)</option>
+                      </optgroup>
+                    </select>
+                    <input id="ref-j-penalty" type="number" placeholder="# Infractor" class="sm:col-span-2 px-2 py-2 rounded-xl bg-slateDark border border-slateBorder font-numeric text-center text-white" />
+                    <button type="button" onclick="applyIfafPenalty('${game.id}')" class="sm:col-span-3 py-2 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 font-extrabold text-white">🟨 Marcar Castigo</button>
+                  </div>
+                </div>
+
+                <!-- DESIGNACIÓN PÚBLICA DE MVP DEL PARTIDO -->
+                <div class="p-3.5 rounded-2xl bg-obsidian border border-purple-500/40 space-y-2 text-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-purple-200 uppercase">🏅 Asignar MVP Público del Partido</span>
+                    ${game.mvpPlayerId ? '<span class="text-[10px] font-bold text-emerald-400">✓ Publicado en Torneo</span>' : '<span class="text-[10px] text-zinc-400">Visible al público</span>'}
+                  </div>
+                  <div class="flex flex-col sm:flex-row gap-2">
+                    <select id="ref-mvp-select" class="flex-1 px-3 py-2 rounded-xl bg-slateDark border border-slateBorder text-white text-xs">
+                      <option value="">-- Seleccionar Jugador MVP --</option>
+                      ${[...homeRoster, ...awayRoster].map(p => {
+                        const tm = teams.find(x => x.id === p.teamId);
+                        return `<option value="${p.id}" ${game.mvpPlayerId === p.id ? 'selected' : ''}>#${p.jersey} ${p.name} (${p.pos} • ${tm?.name || ''})</option>`;
+                      }).join('')}
+                    </select>
+                    <button type="button" onclick="assignGameMvp('${game.id}')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-electricPurple text-white font-extrabold">🏅 Publicar MVP</button>
+                  </div>
                 </div>
 
                 <div class="pt-2 border-t border-slateBorder/70">
-                  <p class="text-[10px] uppercase font-bold text-zinc-400 mb-1.5">Roster Activo (toca para ver perfil):</p>
+                  <p class="text-[10px] uppercase font-bold text-zinc-400 mb-1.5">Roster Activo (cualquier posición puede lanzar, cachar o correr):</p>
                   <div class="flex flex-wrap gap-1.5">
                     ${(state.refActiveSide === 'home' ? homeRoster : awayRoster).map(p => `
                       <button onclick="openPlayerProfileModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-obsidian border border-slateBorder text-[11px] font-bold text-zinc-200">
@@ -2523,7 +2614,7 @@
         desc = `TD Pase #${qb?.jersey || '?'} → #${wr?.jersey || '?'} (+${yds} yds, +6 pts)`;
       } else if (type === 'TD_RUN') {
         pts = 6;
-        const scorer = rb || qb;
+        const scorer = rb || qb || wr;
         if (scorer) { scorer.stats.td++; scorer.stats.pts += 6; scorer.stats.yds += yds; }
         desc = `TD Corrida #${scorer?.jersey || '?'} (+${yds} yds, +6 pts)`;
       } else if (type === 'YARDS') {
@@ -2531,11 +2622,23 @@
         if (qb) qb.stats.yds += yds;
         if (carrier && carrier !== qb) carrier.stats.yds += yds;
         desc = `Avance #${carrier?.jersey || '?'} (+${yds} yds)`;
-      } else if (type === 'XP1') {
+      } else if (type === 'TRY1' || type === 'XP1') {
         pts = 1;
         const scorer = wr || rb || qb;
-        if (scorer) scorer.stats.pts += 1;
-        desc = `Punto Extra (+1) #${scorer?.jersey || '?'}`;
+        if (qb && wr && qb.id !== wr.id) qb.stats.yds += 5;
+        if (scorer) { scorer.stats.pts += 1; scorer.stats.yds += 5; }
+        desc = `Try 1 Punto (5 yds) #${scorer?.jersey || '?'} (+1 pt)`;
+      } else if (type === 'TRY2') {
+        pts = 2;
+        const scorer = wr || rb || qb;
+        if (qb && wr && qb.id !== wr.id) qb.stats.yds += 10;
+        if (scorer) { scorer.stats.pts += 2; scorer.stats.yds += 10; }
+        desc = `Try 2 Puntos (10 yds) #${scorer?.jersey || '?'} (+2 pts)`;
+      } else if (type === 'SAFETY') {
+        pts = 2;
+        const defender = defSack || defInt || qb;
+        if (defender) defender.stats.pts += 2;
+        desc = `Safety Defensivo #${defender?.jersey || '?'} (+2 pts)`;
       } else if (type === 'INT') {
         if (defInt) defInt.stats.int++;
         desc = `Intercepción #${defInt?.jersey || '?'}`;
@@ -2544,12 +2647,13 @@
         desc = `Sack al QB #${defSack?.jersey || '?'}`;
       }
 
+      const addedYards = ['TD_PASS', 'TD_RUN', 'YARDS'].includes(type) ? yds : (type === 'TRY1' ? 5 : (type === 'TRY2' ? 10 : 0));
       if (side === 'home') {
         g.homeScore += pts;
-        if (['TD_PASS', 'TD_RUN', 'YARDS'].includes(type)) g.homeYards = (g.homeYards || 0) + yds;
+        g.homeYards = (g.homeYards || 0) + addedYards;
       } else {
         g.awayScore += pts;
-        if (['TD_PASS', 'TD_RUN', 'YARDS'].includes(type)) g.awayYards = (g.awayYards || 0) + yds;
+        g.awayYards = (g.awayYards || 0) + addedYards;
       }
 
       g.plays = g.plays || [];
@@ -2557,6 +2661,42 @@
       saveState();
       renderAll();
       showToast(`⚡ ${desc}`, 'emerald');
+    }
+
+    function applyIfafPenalty(gameId) {
+      const t = getActiveTournament();
+      if (!t) return;
+      const g = (t.games || []).find(x => x.id === gameId);
+      if (!g) return;
+      const raw = document.getElementById('ref-penalty-select')?.value || '';
+      const [label, yardStr, effect] = raw.split('|');
+      const penYards = parseInt(yardStr || '0', 10);
+      const jersey = document.getElementById('ref-j-penalty')?.value.trim();
+      const side = state.refActiveSide;
+      const teamName = (t.teams || []).find(tm => tm.id === (side === 'home' ? g.homeTeamId : g.awayTeamId))?.name || 'Equipo';
+      const desc = `🟨 Castigo IFAF (${teamName}${jersey ? ` #${jersey}` : ''}): ${label} (${penYards > 0 ? '+' + penYards : penYards} yds • ${effect})`;
+      g.plays = g.plays || [];
+      g.plays.unshift({ id: 'pen-' + Date.now(), time: `${formatClock(g.gameSeconds)} ${g.half}M`, teamSide: side, desc });
+      saveState();
+      renderAll();
+      showToast(desc, 'amber');
+    }
+
+    function assignGameMvp(gameId) {
+      const t = getActiveTournament();
+      if (!t) return;
+      const g = (t.games || []).find(x => x.id === gameId);
+      if (!g) return;
+      const playerId = document.getElementById('ref-mvp-select')?.value || '';
+      g.mvpPlayerId = playerId;
+      const mvp = (t.players || []).find(p => p.id === playerId);
+      if (mvp) {
+        g.plays = g.plays || [];
+        g.plays.unshift({ id: 'mvp-' + Date.now(), time: `${formatClock(g.gameSeconds)} ${g.half}M`, teamSide: state.refActiveSide, desc: `🏅 MVP Oficial del Partido: #${mvp.jersey} ${mvp.name}` });
+      }
+      saveState();
+      renderAll();
+      showToast(mvp ? `🏅 MVP publicado: #${mvp.jersey} ${mvp.name}` : 'MVP removido del encuentro.', 'emerald');
     }
 
     setInterval(() => {
