@@ -64,6 +64,11 @@
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #FFFFFF !important; color: #000000 !important; }
+      .stadium-card { background: #FFFFFF !important; color: #000000 !important; border: 1px solid #CCCCCC !important; box-shadow: none !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-royalPurple selection:text-white">
@@ -100,12 +105,13 @@
 
       <!-- DESKTOP MODULE NAVIGATION -->
       <nav class="hidden lg:flex items-center gap-1 bg-slateDark/90 p-1 rounded-xl border border-slateBorder">
-        <button onclick="switchTab('home')" data-nav="home" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold transition bg-electricPurple text-white">🏟️ Torneos</button>
-        <button onclick="switchTab('superadmin')" data-nav="superadmin" id="nav-superadmin-desktop" class="nav-pill hidden px-3 py-1.5 rounded-lg text-xs font-bold text-amber-300 hover:text-white transition">👑 Admin Gral</button>
-        <button onclick="switchTab('tourneyadmin')" data-nav="tourneyadmin" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-300 hover:text-white transition">1. Torneos</button>
-        <button onclick="switchTab('teams')" data-nav="teams" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-300 hover:text-white transition">2. Equipos</button>
-        <button onclick="switchTab('players')" data-nav="players" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-300 hover:text-white transition">3. Jugadores</button>
-        <button onclick="switchTab('referee')" data-nav="referee" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-300 hover:text-white transition">4. Árbitros</button>
+        <button onclick="switchTab('home')" data-nav="home" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-bold transition bg-electricPurple text-white">🏟️ Torneos</button>
+        <button onclick="switchTab('superadmin')" data-nav="superadmin" id="nav-superadmin-desktop" class="nav-pill hidden px-2.5 py-1.5 rounded-lg text-xs font-bold text-amber-300 hover:text-white transition">👑 Admin Gral</button>
+        <button onclick="switchTab('tourneyadmin')" data-nav="tourneyadmin" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-bold text-zinc-300 hover:text-white transition">1. Torneos</button>
+        <button onclick="switchTab('teams')" data-nav="teams" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-bold text-zinc-300 hover:text-white transition">2. Equipos</button>
+        <button onclick="switchTab('players')" data-nav="players" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-bold text-zinc-300 hover:text-white transition">3. Jugadores</button>
+        <button onclick="switchTab('rosters')" data-nav="rosters" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-bold text-zinc-300 hover:text-white transition">4. Rosters</button>
+        <button onclick="switchTab('referee')" data-nav="referee" class="nav-pill px-2.5 py-1.5 rounded-lg text-xs font-bold text-zinc-300 hover:text-white transition">5. Árbitros</button>
       </nav>
 
       <!-- NETWORK / CLOUD SYNC + AUTH CONTROLS -->
@@ -125,7 +131,8 @@
       <button onclick="switchTab('tourneyadmin')" data-nav="tourneyadmin" class="nav-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slateDark text-zinc-300 border border-slateBorder">1. Torneos</button>
       <button onclick="switchTab('teams')" data-nav="teams" class="nav-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slateDark text-zinc-300 border border-slateBorder">2. Equipos</button>
       <button onclick="switchTab('players')" data-nav="players" class="nav-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slateDark text-zinc-300 border border-slateBorder">3. Jugadores</button>
-      <button onclick="switchTab('referee')" data-nav="referee" class="nav-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slateDark text-zinc-300 border border-slateBorder">4. Árbitros</button>
+      <button onclick="switchTab('rosters')" data-nav="rosters" class="nav-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slateDark text-zinc-300 border border-slateBorder">4. Rosters</button>
+      <button onclick="switchTab('referee')" data-nav="referee" class="nav-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-slateDark text-zinc-300 border border-slateBorder">5. Árbitros</button>
     </div>
   </header>
 
@@ -162,7 +169,7 @@
               Gestión Profesional de <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-300 via-purple-200 to-indigo-300">Torneos &amp; Arbitraje</span>
             </h1>
             <p class="text-sm sm:text-base text-zinc-300 max-w-2xl leading-relaxed">
-              Consulta torneos activos, marcadores en tiempo real, tablas generales y líderes individuales. Registra equipos con su logotipo oficial, validación automática de <strong>CURP RENAPO</strong>, credencial oficial/escolar y cronómetro arbitral <strong>IFAF</strong>.
+              Consulta torneos activos, marcadores en tiempo real, tablas generales, rosters oficiales y líderes individuales. Registra equipos con logotipo oficial, validación automática de <strong>CURP RENAPO</strong> y cronómetro arbitral <strong>IFAF</strong>.
             </p>
             <div class="flex flex-wrap items-center gap-3 pt-2">
               <a href="#calendario-competitivo" class="px-5 py-3 rounded-xl bg-gradient-to-r from-royalPurple to-electricPurple hover:opacity-95 text-white font-brand text-sm font-extrabold uppercase tracking-wider shadow-lg shadow-purple-950/60 transition">
@@ -219,7 +226,7 @@
         </div>
 
         <!-- PUBLIC MODULES QUICK LAUNCHER -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-8 pt-6 border-t border-slateBorder/80">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mt-8 pt-6 border-t border-slateBorder/80">
           <button onclick="switchTab('tourneyadmin')" class="p-3 rounded-2xl bg-obsidian/80 hover:bg-electricPurple/20 border border-slateBorder hover:border-neonViolet text-left transition group">
             <span class="text-lg">📅</span>
             <p class="font-display text-base font-extrabold uppercase text-white mt-1 group-hover:text-purple-200">1. Admin Torneos</p>
@@ -227,17 +234,22 @@
           </button>
           <button onclick="switchTab('teams')" class="p-3 rounded-2xl bg-obsidian/80 hover:bg-electricPurple/20 border border-slateBorder hover:border-neonViolet text-left transition group">
             <span class="text-lg">🛡️</span>
-            <p class="font-display text-base font-extrabold uppercase text-white mt-1 group-hover:text-purple-200">2. Inscripción Equipos</p>
+            <p class="font-display text-base font-extrabold uppercase text-white mt-1 group-hover:text-purple-200">2. Equipos</p>
             <p class="text-[11px] text-zinc-400">Logotipo Oficial &amp; Código</p>
           </button>
           <button onclick="switchTab('players')" class="p-3 rounded-2xl bg-obsidian/80 hover:bg-electricPurple/20 border border-slateBorder hover:border-neonViolet text-left transition group">
             <span class="text-lg">🏃</span>
-            <p class="font-display text-base font-extrabold uppercase text-white mt-1 group-hover:text-purple-200">3. Inscripción Jugador</p>
+            <p class="font-display text-base font-extrabold uppercase text-white mt-1 group-hover:text-purple-200">3. Jugadores</p>
             <p class="text-[11px] text-zinc-400">CURP + Foto + Credencial</p>
           </button>
-          <button onclick="switchTab('referee')" class="p-3 rounded-2xl bg-gradient-to-br from-electricPurple/25 to-obsidian hover:from-electricPurple/40 border border-electricPurple/50 text-left transition group">
+          <button onclick="switchTab('rosters')" class="p-3 rounded-2xl bg-obsidian/80 hover:bg-electricPurple/20 border border-slateBorder hover:border-neonViolet text-left transition group">
+            <span class="text-lg">📋</span>
+            <p class="font-display text-base font-extrabold uppercase text-white mt-1 group-hover:text-purple-200">4. Rosters</p>
+            <p class="text-[11px] text-zinc-400">Plantillas y Cédulas</p>
+          </button>
+          <button onclick="switchTab('referee')" class="col-span-2 sm:col-span-1 p-3 rounded-2xl bg-gradient-to-br from-electricPurple/25 to-obsidian hover:from-electricPurple/40 border border-electricPurple/50 text-left transition group">
             <span class="text-lg">⏱️</span>
-            <p class="font-display text-base font-extrabold uppercase text-white mt-1">4. Panel Árbitros</p>
+            <p class="font-display text-base font-extrabold uppercase text-white mt-1">5. Árbitros</p>
             <p class="text-[11px] text-purple-200">Pase de Lista + Reloj IFAF</p>
           </button>
         </div>
@@ -353,7 +365,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 stadium-card rounded-3xl p-6 space-y-4">
           <div>
-            <span class="text-xs font-extrabold uppercase tracking-wider text-neonViolet">Módulo 3 • Alta de Franquicia</span>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-neonViolet">Módulo 2 • Alta de Franquicia</span>
             <h2 class="font-display text-3xl font-black uppercase text-white">Inscripción de Equipos</h2>
             <p class="text-xs text-zinc-400 mt-1">Carga el logotipo oficial del equipo; aparecerá en marcadores, tabla general, rosters y consola arbitral.</p>
           </div>
@@ -400,7 +412,10 @@
         </div>
 
         <div class="lg:col-span-7 space-y-4">
-          <h3 class="font-display text-2xl font-black uppercase text-white">Equipos Inscritos en el Torneo</h3>
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-display text-2xl font-black uppercase text-white">Equipos Inscritos en el Torneo</h3>
+            <button onclick="switchTab('rosters')" class="px-3 py-1.5 rounded-xl bg-electricPurple/20 hover:bg-electricPurple/40 border border-electricPurple/50 text-xs font-bold text-purple-200">📋 Ver Rosters Completos →</button>
+          </div>
           <div id="teams-directory-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
         </div>
       </div>
@@ -411,7 +426,7 @@
       <div class="stadium-card rounded-3xl p-6 sm:p-8 max-w-4xl mx-auto space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slateBorder pb-4">
           <div>
-            <span class="text-xs font-extrabold uppercase tracking-wider text-neonViolet">Módulo 4 • Validación Oficial RENAPO CURP</span>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-neonViolet">Módulo 3 • Validación Oficial RENAPO CURP</span>
             <h2 class="font-display text-3xl font-black uppercase text-white">Inscripción de Jugador</h2>
             <p class="text-xs text-zinc-400">Valida edad y sexo por CURP contra la categoría, verifica iniciales reales y adjunta fotografía + identificación oficial/escolar.</p>
           </div>
@@ -496,7 +511,44 @@
       </div>
     </section>
 
-    <!-- MODULE 5: REFEREE CONSOLE + EXCLUSIVE ATTENDANCE ROLL CALL -->
+    <!-- MODULE 5: TEAM ROSTERS & CÉDULAS OFICIALES -->
+    <section id="tab-rosters" class="tab-section hidden space-y-6">
+      <div class="stadium-card rounded-3xl p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slateBorder pb-4">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-widest text-neonViolet">Módulo 4 • Plantillas Oficiales</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-black uppercase text-white">Rosters de los Equipos</h2>
+            <p class="text-xs text-zinc-400">Consulta la plantilla completa de cada franquicia, números de jersey, posiciones, estatus CURP y estadísticas individuales.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <select id="rosters-tourney-select" onchange="selectActiveTournament(this.value)" class="px-3 py-2 rounded-xl bg-obsidian border border-electricPurple/50 text-xs font-bold text-white"></select>
+            <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-electricPurple hover:bg-electricPurpleHover text-xs font-extrabold text-white">🖨️ Imprimir Cédulas</button>
+          </div>
+        </div>
+
+        <!-- FILTERS BAR -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 no-print">
+          <div>
+            <select id="rosters-team-filter" onchange="renderRostersModule()" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-xs font-bold text-white">
+              <option value="ALL">Todos los Equipos</option>
+            </select>
+          </div>
+          <div>
+            <select id="rosters-category-filter" onchange="renderRostersModule()" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-xs font-bold text-white">
+              <option value="ALL">Todas las Categorías</option>
+            </select>
+          </div>
+          <div>
+            <input id="rosters-search-input" type="text" oninput="renderRostersModule()" placeholder="🔍 Buscar por nombre, # jersey o posición..." class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-xs text-white placeholder-zinc-500" />
+          </div>
+        </div>
+
+        <!-- ROSTERS CARDS CONTAINER -->
+        <div id="rosters-module-container" class="space-y-6"></div>
+      </div>
+    </section>
+
+    <!-- MODULE 6: REFEREE CONSOLE + EXCLUSIVE ATTENDANCE ROLL CALL -->
     <section id="tab-referee" class="tab-section hidden space-y-6">
       <div id="referee-console-content"></div>
     </section>
@@ -1131,7 +1183,7 @@
         const active = btn.dataset.nav === tabId;
         btn.className = btn.className.includes('shrink-0')
           ? `nav-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold ${active ? 'bg-electricPurple text-white' : 'bg-slateDark text-zinc-300 border border-slateBorder'}`
-          : `nav-pill px-3 py-1.5 rounded-lg text-xs font-bold transition ${active ? 'bg-electricPurple text-white' : 'text-zinc-300 hover:text-white'}`;
+          : `nav-pill px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${active ? 'bg-electricPurple text-white' : 'text-zinc-300 hover:text-white'}`;
       });
       syncSuperAdminVisibility();
       renderAll();
@@ -1458,6 +1510,15 @@
       showToast(`🛡️ Equipo "${name}" registrado con su logotipo oficial (${code}).`, 'emerald');
     }
 
+    function openTeamRosterInModule(teamId) {
+      switchTab('rosters');
+      const sel = document.getElementById('rosters-team-filter');
+      if (sel) {
+        sel.value = teamId;
+        renderRostersModule();
+      }
+    }
+
     function renderTeamsDirectory() {
       const t = getActiveTournament();
       const grid = document.getElementById('teams-directory-grid');
@@ -1483,7 +1544,7 @@
               <span class="px-2.5 py-1 rounded-lg bg-electricPurple/20 border border-electricPurple/40 font-numeric text-xs font-extrabold text-purple-200 shrink-0">${tm.code}</span>
             </div>
             <div class="flex items-center justify-between text-[11px] pt-1">
-              <span class="text-zinc-400">${roster.length} jugador${roster.length === 1 ? '' : 'es'}</span>
+              <button onclick="openTeamRosterInModule('${tm.id}')" class="text-emerald-300 hover:text-emerald-200 font-bold">📋 Ver Roster (${roster.length})</button>
               <label class="cursor-pointer text-purple-300 hover:text-white font-bold">
                 🖼️ Cambiar logo
                 <input type="file" accept="image/*" onchange="handleUpdateExistingTeamLogo('${tm.id}', event)" class="hidden" />
@@ -1496,6 +1557,123 @@
                 </button>
               `).join('') : '<span class="text-[11px] text-zinc-500">Sin jugadores registrados aún</span>'}
             </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRostersModule() {
+      const container = document.getElementById('rosters-module-container');
+      if (!container) return;
+      const t = getActiveTournament();
+      if (!t) {
+        container.innerHTML = `<div class="p-8 rounded-2xl bg-obsidian/90 border border-slateBorder text-center text-xs text-zinc-400">No hay torneos activos aún. Crea un torneo e inscribe equipos para visualizar sus rosters oficiales.</div>`;
+        return;
+      }
+
+      const teams = t.teams || [];
+      const players = t.players || [];
+      const cats = t.categories || [];
+      const teamFilter = document.getElementById('rosters-team-filter')?.value || 'ALL';
+      const catFilter = document.getElementById('rosters-category-filter')?.value || 'ALL';
+      const query = (document.getElementById('rosters-search-input')?.value || '').toLowerCase().trim();
+
+      const filteredTeams = teams.filter(tm => {
+        if (teamFilter !== 'ALL' && tm.id !== teamFilter) return false;
+        if (catFilter !== 'ALL' && tm.categoryId !== catFilter) return false;
+        return true;
+      });
+
+      if (!filteredTeams.length) {
+        container.innerHTML = `<div class="p-8 rounded-2xl bg-obsidian/90 border border-slateBorder text-center text-xs text-zinc-400">No hay equipos inscritos con los filtros seleccionados en "${t.name}".</div>`;
+        return;
+      }
+
+      container.innerHTML = filteredTeams.map(tm => {
+        const cat = cats.find(c => c.id === tm.categoryId);
+        let roster = players.filter(p => p.teamId === tm.id);
+        if (query) {
+          roster = roster.filter(p => `${p.name} ${p.jersey} ${p.pos} ${p.curp}`.toLowerCase().includes(query));
+        }
+        roster.sort((a, b) => (parseInt(a.jersey, 10) || 999) - (parseInt(b.jersey, 10) || 999));
+
+        return `
+          <div class="rounded-3xl bg-obsidian/90 border border-electricPurple/40 overflow-hidden">
+            <!-- ROSTER HEADER -->
+            <div class="p-4 sm:p-5 bg-gradient-to-r from-royalPurple/35 via-slateDark to-obsidian border-b border-slateBorder flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3.5">
+                <img src="${getTeamLogoSrc(tm)}" alt="${tm.name}" class="w-14 h-14 rounded-2xl object-cover border-2 bg-obsidian shrink-0 shadow-lg" style="border-color:${tm.color || '#9333EA'}" />
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="font-display text-2xl sm:text-3xl font-black uppercase text-white leading-none">${tm.name}</h3>
+                    <span class="px-2.5 py-0.5 rounded-lg bg-electricPurple/30 border border-purple-400/40 font-numeric text-xs font-extrabold text-purple-200">${tm.code}</span>
+                  </div>
+                  <p class="text-xs text-zinc-300 mt-1">
+                    <strong>Categoría:</strong> ${cat ? cat.name : 'General'} • <strong>Head Coach:</strong> ${tm.coach || 'Sin asignar'} • <strong>Jugadores:</strong> ${roster.length}
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 no-print">
+                <button onclick="switchTab('players')" class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-xs font-bold text-emerald-300">+ Agregar Jugador</button>
+              </div>
+            </div>
+
+            <!-- ROSTER TABLE -->
+            ${roster.length ? `
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slateDark/80 text-purple-200 uppercase font-display text-sm tracking-wider border-b border-slateBorder">
+                      <th class="p-3 text-center w-14">#</th>
+                      <th class="p-3">Jugador</th>
+                      <th class="p-3 text-center">Pos</th>
+                      <th class="p-3 text-center">Edad</th>
+                      <th class="p-3">Validación &amp; CURP</th>
+                      <th class="p-3 text-center">PJ</th>
+                      <th class="p-3 text-center">PTS</th>
+                      <th class="p-3 text-center">YDS</th>
+                      <th class="p-3 text-center">TD</th>
+                      <th class="p-3 text-center">DEF</th>
+                      <th class="p-3 text-right no-print">Ficha</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slateBorder/60">
+                    ${roster.map(p => `
+                      <tr onclick="openPlayerProfileModal('${p.id}')" class="hover:bg-electricPurple/15 cursor-pointer transition">
+                        <td class="p-3 text-center font-numeric text-base font-black text-neonViolet">#${p.jersey}</td>
+                        <td class="p-3">
+                          <div class="flex items-center gap-2.5">
+                            <img src="${p.photoUrl}" alt="${p.name}" class="w-10 h-10 rounded-xl object-cover border border-purple-500/40 shrink-0" />
+                            <div>
+                              <p class="font-bold text-white leading-tight">${p.name}</p>
+                              <p class="text-[10px] text-zinc-400">${p.sex === 'M' ? 'Femenil' : 'Varonil'}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="p-3 text-center">
+                          <span class="px-2 py-0.5 rounded bg-slateDark border border-slateBorder font-numeric font-bold text-purple-200">${p.pos}</span>
+                        </td>
+                        <td class="p-3 text-center font-numeric font-bold text-zinc-200">${p.age}a</td>
+                        <td class="p-3">
+                          <p class="font-numeric text-[11px] text-zinc-300">${p.curp}</p>
+                          <span class="inline-block mt-0.5 px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-300">✓ ${p.idDocType || 'Validado'}</span>
+                        </td>
+                        <td class="p-3 text-center font-numeric text-zinc-300">${p.stats?.pj || 0}</td>
+                        <td class="p-3 text-center font-numeric font-extrabold text-neonViolet">${p.stats?.pts || 0}</td>
+                        <td class="p-3 text-center font-numeric font-bold text-emerald-300">${p.stats?.yds || 0}</td>
+                        <td class="p-3 text-center font-numeric text-zinc-200">${(p.stats?.td || 0) + (p.stats?.passTd || 0)}</td>
+                        <td class="p-3 text-center font-numeric text-amber-300">${(p.stats?.int || 0) + (p.stats?.sacks || 0)}</td>
+                        <td class="p-3 text-right no-print">
+                          <button type="button" onclick="event.stopPropagation(); openPlayerProfileModal('${p.id}')" class="px-2.5 py-1 rounded-lg bg-electricPurple/25 hover:bg-electricPurple text-[11px] font-bold text-purple-200 hover:text-white">Ver ID</button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : `
+              <div class="p-6 text-center text-xs text-zinc-500">Este equipo aún no tiene jugadores inscritos (o ninguno coincide con tu búsqueda).</div>
+            `}
           </div>
         `;
       }).join('');
@@ -1768,7 +1946,7 @@
             <div class="rounded-2xl bg-obsidian/90 backdrop-blur-sm border border-slateBorder p-4 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 ${renderTeamBadgeHtml(tm, 'w-10 h-10', 'font-display text-xl font-black uppercase text-white')}
-                <span class="font-numeric text-xs text-purple-300 font-bold shrink-0">${tm.code}</span>
+                <button onclick="openTeamRosterInModule('${tm.id}')" class="font-numeric text-xs text-purple-300 hover:text-white font-bold shrink-0">Ver Cédula →</button>
               </div>
               <div class="space-y-1.5">
                 ${roster.map(p => `
@@ -1942,7 +2120,7 @@
         box.innerHTML = `
           <div class="stadium-card rounded-3xl p-8 max-w-lg mx-auto text-center space-y-4">
             <span class="text-4xl">📅</span>
-            <h2 class="font-display text-3xl font-black uppercase text-white">Módulo 2 • Administrador de Torneos</h2>
+            <h2 class="font-display text-3xl font-black uppercase text-white">Módulo 1 • Administrador de Torneos</h2>
             <p class="text-xs text-zinc-400">Programa partidos en el rol de juegos del torneo activo y asigna encuentros a los árbitros.</p>
             <button onclick="quickRoleLogin('TOURNEY_ADMIN')" class="px-5 py-3 rounded-xl bg-electricPurple text-white font-display text-lg font-extrabold uppercase">⚡ Entrar Directo (torneos / 123)</button>
           </div>
@@ -2609,12 +2787,18 @@
     function populateSelectors() {
       const t = getActiveTournament();
       const gSel = document.getElementById('global-tournament-select');
+      const rTourSel = document.getElementById('rosters-tourney-select');
+      const rTeamSel = document.getElementById('rosters-team-filter');
+      const rCatSel = document.getElementById('rosters-category-filter');
       const teamCatSel = document.getElementById('team-category-select');
       const plTeamSel = document.getElementById('player-team-select');
       const plCatSel = document.getElementById('player-category-select');
 
       if (!t) {
         if (gSel) gSel.innerHTML = `<option value="">Sin torneos</option>`;
+        if (rTourSel) rTourSel.innerHTML = `<option value="">Sin torneos</option>`;
+        if (rTeamSel) rTeamSel.innerHTML = `<option value="ALL">Todos los Equipos</option>`;
+        if (rCatSel) rCatSel.innerHTML = `<option value="ALL">Todas las Categorías</option>`;
         if (teamCatSel) teamCatSel.innerHTML = `<option value="">Crea un torneo primero</option>`;
         if (plTeamSel) plTeamSel.innerHTML = `<option value="">Sin equipos</option>`;
         if (plCatSel) plCatSel.innerHTML = `<option value="">Sin categorías</option>`;
@@ -2623,10 +2807,23 @@
 
       const cats = t.categories || [];
       const teams = t.teams || [];
+      const tourOptions = state.tournaments.map(tour => `<option value="${tour.id}" ${tour.id === t.id ? 'selected' : ''}>${tour.name}</option>`).join('');
 
-      if (gSel) {
-        gSel.innerHTML = state.tournaments.map(tour => `<option value="${tour.id}" ${tour.id === t.id ? 'selected' : ''}>${tour.name}</option>`).join('');
+      if (gSel) gSel.innerHTML = tourOptions;
+      if (rTourSel) rTourSel.innerHTML = tourOptions;
+
+      if (rTeamSel) {
+        const prevTeam = rTeamSel.value || 'ALL';
+        rTeamSel.innerHTML = `<option value="ALL">Todos los Equipos (${teams.length})</option>` + teams.map(tm => `<option value="${tm.id}">${tm.name} (${tm.code})</option>`).join('');
+        if ([...rTeamSel.options].some(o => o.value === prevTeam)) rTeamSel.value = prevTeam;
       }
+
+      if (rCatSel) {
+        const prevCat = rCatSel.value || 'ALL';
+        rCatSel.innerHTML = `<option value="ALL">Todas las Categorías (${cats.length})</option>` + cats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        if ([...rCatSel.options].some(o => o.value === prevCat)) rCatSel.value = prevCat;
+      }
+
       if (teamCatSel) {
         teamCatSel.innerHTML = cats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
       }
@@ -2647,6 +2844,7 @@
       renderTournamentCatalog();
       renderActiveTournamentCenter();
       renderTeamsDirectory();
+      renderRostersModule();
       renderSuperAdminModule();
       renderTourneyAdminModule();
       renderRefereeConsole();
