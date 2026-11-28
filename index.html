@@ -108,9 +108,9 @@
         <button onclick="switchTab('referee')" data-nav="referee" class="nav-pill px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-300 hover:text-white transition">4. Árbitros</button>
       </nav>
 
-      <!-- NETWORK / INDEXEDDB + AUTH CONTROLS -->
+      <!-- NETWORK / CLOUD SYNC + AUTH CONTROLS -->
       <div class="flex items-center gap-1.5">
-        <button type="button" onclick="openOfflineSyncModal()" id="network-status-badge" title="Almacenamiento IndexedDB Offline y Sincronización" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-500/40 text-[11px] font-extrabold text-emerald-300 transition">
+        <button type="button" onclick="openOfflineSyncModal()" id="network-status-badge" title="Sincronización Nube y Almacenamiento Offline" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-500/40 text-[11px] font-extrabold text-emerald-300 transition">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <span class="hidden md:inline">Online • IDB</span>
         </button>
@@ -156,13 +156,13 @@
           <div class="lg:col-span-8 space-y-4">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-royalPurple/30 border border-purple-400/40 text-xs font-bold text-purple-200">
               <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-              Flag Football Oficial • 100% Funcional Offline
+              Flag Football Oficial • 100% Funcional Offline + Sync Nube
             </div>
             <h1 class="font-brand text-3xl sm:text-5xl font-black uppercase tracking-tight text-white leading-[1.03]">
               Gestión Profesional de <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-300 via-purple-200 to-indigo-300">Torneos &amp; Arbitraje</span>
             </h1>
             <p class="text-sm sm:text-base text-zinc-300 max-w-2xl leading-relaxed">
-              Consulta torneos activos, marcadores en tiempo real, tablas generales y líderes individuales. Registra equipos con validación automática de <strong>CURP RENAPO</strong>, credencial oficial/escolar y cronómetro arbitral <strong>IFAF</strong> sin depender de señal en cancha.
+              Consulta torneos activos, marcadores en tiempo real, tablas generales y líderes individuales. Registra equipos con su logotipo oficial, validación automática de <strong>CURP RENAPO</strong>, credencial oficial/escolar y cronómetro arbitral <strong>IFAF</strong>.
             </p>
             <div class="flex flex-wrap items-center gap-3 pt-2">
               <a href="#calendario-competitivo" class="px-5 py-3 rounded-xl bg-gradient-to-r from-royalPurple to-electricPurple hover:opacity-95 text-white font-brand text-sm font-extrabold uppercase tracking-wider shadow-lg shadow-purple-950/60 transition">
@@ -172,7 +172,7 @@
                 📲 Instalar App en Celular
               </button>
               <button type="button" onclick="openOfflineSyncModal()" class="px-4 py-3 rounded-xl bg-emerald-950/70 hover:bg-emerald-900/80 text-emerald-300 border border-emerald-500/40 font-bold text-xs sm:text-sm transition">
-                💾 Respaldo Offline
+                ☁️ Sync Nube / Respaldo
               </button>
             </div>
           </div>
@@ -211,7 +211,7 @@
                 </div>
                 <div class="p-2.5 rounded-xl bg-slateDark/80 border border-slateBorder/70">
                   <p class="font-numeric text-lg font-black text-emerald-400">100%</p>
-                  <p class="text-[10px] text-zinc-400">Offline IDB</p>
+                  <p class="text-[10px] text-zinc-400">Offline + Sync</p>
                 </div>
               </div>
             </div>
@@ -228,7 +228,7 @@
           <button onclick="switchTab('teams')" class="p-3 rounded-2xl bg-obsidian/80 hover:bg-electricPurple/20 border border-slateBorder hover:border-neonViolet text-left transition group">
             <span class="text-lg">🛡️</span>
             <p class="font-display text-base font-extrabold uppercase text-white mt-1 group-hover:text-purple-200">2. Inscripción Equipos</p>
-            <p class="text-[11px] text-zinc-400">Alta y Código Único</p>
+            <p class="text-[11px] text-zinc-400">Logotipo Oficial &amp; Código</p>
           </button>
           <button onclick="switchTab('players')" class="p-3 rounded-2xl bg-obsidian/80 hover:bg-electricPurple/20 border border-slateBorder hover:border-neonViolet text-left transition group">
             <span class="text-lg">🏃</span>
@@ -348,16 +348,27 @@
       <div id="tourneyadmin-content"></div>
     </section>
 
-    <!-- MODULE 3: TEAM REGISTRATION -->
+    <!-- MODULE 3: TEAM REGISTRATION (CON LOGOTIPO OFICIAL OBLIGATORIO) -->
     <section id="tab-teams" class="tab-section hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 stadium-card rounded-3xl p-6 space-y-4">
           <div>
             <span class="text-xs font-extrabold uppercase tracking-wider text-neonViolet">Módulo 3 • Alta de Franquicia</span>
             <h2 class="font-display text-3xl font-black uppercase text-white">Inscripción de Equipos</h2>
-            <p class="text-xs text-zinc-400 mt-1">Registra el equipo en el torneo activo y obtén su código único para inscribir jugadores.</p>
+            <p class="text-xs text-zinc-400 mt-1">Carga el logotipo oficial del equipo; aparecerá en marcadores, tabla general, rosters y consola arbitral.</p>
           </div>
           <form onsubmit="handleRegisterTeam(event)" class="space-y-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-obsidian border border-electricPurple/50 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="font-bold text-purple-200">🛡️ Logotipo Oficial del Equipo *</label>
+                <span class="text-[10px] text-emerald-400 font-bold">Compresión Auto</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <img id="team-logo-preview" alt="Vista previa logotipo equipo" class="w-16 h-16 rounded-2xl object-cover border-2 border-neonViolet bg-slateDark shrink-0" />
+                <input id="team-logo-file" type="file" accept="image/*" required onchange="handleTeamLogoUpload(event)" class="w-full text-xs text-zinc-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-electricPurple file:text-white" />
+              </div>
+            </div>
+
             <div>
               <label class="block font-bold text-zinc-300 mb-1">Nombre del Equipo *</label>
               <input id="team-name-input" type="text" required oninput="previewTeamUniqueCode()" placeholder="Ej. Raptors Querétaro" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-white" />
@@ -383,7 +394,7 @@
               </div>
             </div>
             <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-electricPurple to-neonViolet text-white font-display text-lg font-extrabold uppercase tracking-wider shadow-lg">
-              🛡️ Registrar Equipo en Torneo
+              🛡️ Registrar Equipo y Logotipo
             </button>
           </form>
         </div>
@@ -577,20 +588,35 @@
     </div>
   </div>
 
-  <!-- OFFLINE STORAGE (INDEXEDDB) & MULTI-DEVICE SYNC MODAL -->
+  <!-- CLOUD SYNC + OFFLINE INDEXEDDB MODAL -->
   <div id="offline-sync-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slateDark border border-electricPurple/50 rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto purple-glow">
       <div class="p-4 border-b border-slateBorder flex items-center justify-between bg-obsidian">
         <div class="flex items-center gap-2">
-          <span class="text-xl">💾</span>
+          <span class="text-xl">☁️</span>
           <div>
-            <h3 class="font-display text-2xl font-extrabold uppercase text-white leading-none">Motor Offline IndexedDB &amp; Sincronización</h3>
-            <p id="offline-modal-net-label" class="text-[11px] text-emerald-400 mt-0.5">Base de datos local de alta capacidad activa</p>
+            <h3 class="font-display text-2xl font-extrabold uppercase text-white leading-none">Sincronización Nube &amp; Motor Offline</h3>
+            <p id="offline-modal-net-label" class="text-[11px] text-emerald-400 mt-0.5">Sincroniza tu teléfono con el website en tiempo real</p>
           </div>
         </div>
         <button onclick="closeOfflineSyncModal()" class="w-8 h-8 rounded-lg bg-zinc-800 text-zinc-300 font-bold">✕</button>
       </div>
       <div class="p-5 space-y-4 text-xs text-zinc-300">
+        <!-- LIVE CLOUD SYNC URL CONFIGURATION -->
+        <div class="bg-obsidian p-4 rounded-xl border border-purple-500/50 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <p class="font-bold text-purple-200 uppercase">☁️ 1. Sincronización Automática Teléfono ↔ Website</p>
+            <span id="cloud-sync-pill" class="px-2 py-0.5 rounded text-[10px] font-bold bg-zinc-800 text-zinc-400">Solo Local</span>
+          </div>
+          <p class="text-[11px] text-zinc-400">Pega aquí la URL de tu base en la nube (ej. <code>https://tu-proyecto-default-rtdb.firebaseio.com/flagdesk.json</code>) tanto en tu teléfono como en tu computadora para que todo se publique automáticamente en el website.</p>
+          <input id="cloud-sync-url-input" type="url" placeholder="https://tu-app-default-rtdb.firebaseio.com/flagdesk.json" class="w-full px-3 py-2 rounded-xl bg-slateDark border border-slateBorder text-white text-xs" />
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <button type="button" onclick="saveCloudSyncUrl()" class="py-2 px-2.5 rounded-xl bg-electricPurple hover:bg-electricPurpleHover text-white font-bold text-[11px]">💾 Conectar URL</button>
+            <button type="button" onclick="pushStateToCloud(true)" class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px]">⬆️ Subir a Web</button>
+            <button type="button" onclick="pullStateFromCloud(true)" class="py-2 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[11px]">⬇️ Bajar de Web</button>
+          </div>
+        </div>
+
         <div class="grid grid-cols-3 gap-2.5 text-center">
           <div class="bg-obsidian p-3 rounded-xl border border-slateBorder">
             <p class="text-[10px] uppercase font-bold text-zinc-400">Motor Local</p>
@@ -607,22 +633,20 @@
         </div>
 
         <div class="bg-obsidian p-4 rounded-xl border border-slateBorder space-y-2.5">
-          <p class="font-bold text-white uppercase">1. Exportar / Compartir Respaldo de Campo (JSON)</p>
-          <p class="text-[11px] text-zinc-400">Descarga toda la base de datos del torneo (incluyendo fotos comprimidas, credenciales, pase de lista y estadísticas) para enviarla o respaldarla sin internet.</p>
+          <p class="font-bold text-white uppercase">2. Exportar / Compartir Respaldo de Campo (JSON)</p>
+          <p class="text-[11px] text-zinc-400">Si estás en un campo sin señal, descarga el respaldo completo (con logotipos, fotos y resultados) y cárgalo en el website al llegar a Wi-Fi.</p>
           <button type="button" onclick="exportOfflineDatabaseBackup()" class="w-full py-2.5 rounded-xl bg-electricPurple hover:bg-electricPurpleHover text-white font-display text-base font-extrabold uppercase tracking-wider">
             ⬇️ Descargar Respaldo Completo (.JSON)
           </button>
         </div>
 
         <div class="bg-obsidian p-4 rounded-xl border border-emerald-500/40 space-y-2.5">
-          <p class="font-bold text-emerald-400 uppercase">2. Fusionar / Importar Resultados de Otro Árbitro</p>
-          <p class="text-[11px] text-zinc-400">Carga un respaldo <code>.json</code> capturado en otro celular en cancha para fusionar nuevos jugadores, asistencias y jugadas al instante.</p>
+          <p class="font-bold text-emerald-400 uppercase">3. Cargar / Fusionar Respaldo al Website</p>
           <input id="import-offline-json-input" type="file" accept=".json,application/json" onchange="importAndMergeOfflineBackup(event)" class="w-full text-xs text-zinc-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-500" />
         </div>
 
         <div class="bg-red-950/30 p-4 rounded-xl border border-red-500/40 space-y-2.5">
-          <p class="font-bold text-red-300 uppercase">3. Vaciar Base de Datos (Iniciar desde Cero)</p>
-          <p class="text-[11px] text-zinc-400">Elimina todos los torneos, equipos, jugadores y resultados guardados en este dispositivo para dejar la aplicación limpia.</p>
+          <p class="font-bold text-red-300 uppercase">4. Vaciar Base de Datos (Iniciar desde Cero)</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button type="button" onclick="wipeAllApplicationData(true)" class="py-2.5 px-3 rounded-xl bg-red-700 hover:bg-red-600 text-white font-display text-sm font-extrabold uppercase tracking-wider">
               🧹 Dejar 100% Vacío
@@ -637,6 +661,29 @@
   </div>
 
   <script>
+    function buildTeamLogoSvg(initials = 'EQ', bg = '#5B189A') {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><rect width="160" height="160" rx="28" fill="${bg}"/><path d="M80 20 L132 38 V82 C132 116 110 138 80 148 C50 138 28 116 28 82 V38 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="6"/><text x="80" y="96" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="900" font-size="46">${initials}</text></svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    function getTeamLogoSrc(team) {
+      if (!team) return buildTeamLogoSvg('EQ', '#5B189A');
+      if (team.logoUrl) return team.logoUrl;
+      const letters = (team.name || 'EQ').trim().slice(0, 2).toUpperCase();
+      return buildTeamLogoSvg(letters, team.color || '#5B189A');
+    }
+
+    function renderTeamBadgeHtml(team, sizeClass = 'w-9 h-9', textClass = 'font-display text-lg font-black uppercase text-white') {
+      const name = team?.name || 'Equipo';
+      const logo = getTeamLogoSrc(team);
+      return `
+        <div class="inline-flex items-center gap-2 min-w-0">
+          <img src="${logo}" alt="${name}" class="${sizeClass} rounded-xl object-cover border border-purple-400/40 bg-obsidian shrink-0 shadow" />
+          <span class="${textClass} truncate">${name}</span>
+        </div>
+      `;
+    }
+
     function buildPlayerAvatarSvg(initials = 'FD', bg = '#1E1B4B') {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><rect width="160" height="160" rx="24" fill="${bg}"/><circle cx="80" cy="58" r="28" fill="#7C3AED" opacity="0.45"/><text x="80" y="92" text-anchor="middle" fill="#F4F4F5" font-family="sans-serif" font-weight="800" font-size="38">${initials}</text></svg>`;
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
@@ -647,6 +694,7 @@
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
     }
 
+    let pendingTeamLogoDataUrl = '';
     let pendingPlayerPhotoDataUrl = '';
     let pendingPlayerIdDocDataUrl = '';
     let pendingTournamentBgDataUrl = '';
@@ -662,6 +710,8 @@
         activeTournamentId: '',
         selectedGameId: '',
         renapoEndpoint: '',
+        cloudSyncUrl: localStorage.getItem('flagdesk_cloud_sync_url') || '',
+        lastUpdatedAt: 0,
         currentUser: null,
         users: [
           { id: 'u-1', username: 'admin', password: '123', role: 'SUPER_ADMIN', name: 'Dirección General FlagDesk' },
@@ -694,8 +744,8 @@
             { id: 'cat-juv-u17', name: 'Juvenil Mixto U-17', gender: 'MIXTO', minAge: 14, maxAge: 17 }
           ],
           teams: [
-            { id: 'tm-raptors', name: 'Raptors QRO', code: 'RAP-01', categoryId: 'cat-var-libre', coach: 'Coach Mendoza', color: '#7C3AED' },
-            { id: 'tm-titans', name: 'Titans Bajío', code: 'TIT-02', categoryId: 'cat-var-libre', coach: 'Coach Salazar', color: '#9333EA' }
+            { id: 'tm-raptors', name: 'Raptors QRO', code: 'RAP-01', categoryId: 'cat-var-libre', coach: 'Coach Mendoza', color: '#7C3AED', logoUrl: buildTeamLogoSvg('RQ', '#6D28D9') },
+            { id: 'tm-titans', name: 'Titans Bajío', code: 'TIT-02', categoryId: 'cat-var-libre', coach: 'Coach Salazar', color: '#9333EA', logoUrl: buildTeamLogoSvg('TB', '#4C1D95') }
           ],
           players: [
             {
@@ -789,8 +839,10 @@
         return;
       }
       const preservedUser = state.currentUser;
+      const preservedCloudUrl = state.cloudSyncUrl || localStorage.getItem('flagdesk_cloud_sync_url') || '';
       state = createCleanBlankState();
       state.currentUser = preservedUser;
+      state.cloudSyncUrl = preservedCloudUrl;
       offlinePendingOps = 0;
       try { localStorage.removeItem('flagdesk_state_v1'); } catch (_) {}
       saveState();
@@ -841,9 +893,15 @@
           if (fallback) state = Object.assign(createDefaultState(), JSON.parse(fallback));
         } catch (_) {}
       }
+      if (!state.cloudSyncUrl) {
+        state.cloudSyncUrl = localStorage.getItem('flagdesk_cloud_sync_url') || '';
+      }
     }
 
+    let cloudPushTimer = null;
+
     function saveState() {
+      state.lastUpdatedAt = Date.now();
       if (!navigator.onLine) offlinePendingOps += 1;
       updateNetworkStatusUI();
       openFlagDeskIDB()
@@ -854,6 +912,79 @@
         .catch(() => {
           try { localStorage.setItem('flagdesk_state_v1', JSON.stringify(state)); } catch (_) {}
         });
+
+      if (state.cloudSyncUrl && navigator.onLine) {
+        clearTimeout(cloudPushTimer);
+        cloudPushTimer = setTimeout(() => { pushStateToCloud(false); }, 650);
+      }
+    }
+
+    function saveCloudSyncUrl() {
+      const inp = document.getElementById('cloud-sync-url-input');
+      const url = (inp?.value || '').trim();
+      state.cloudSyncUrl = url;
+      try { localStorage.setItem('flagdesk_cloud_sync_url', url); } catch (_) {}
+      saveState();
+      updateNetworkStatusUI();
+      if (url) {
+        showToast('☁️ URL de sincronización conectada. Sincronizando con el website...', 'emerald');
+        pushStateToCloud(true);
+      } else {
+        showToast('Sincronización en nube desactivada (modo solo local).', 'purple');
+      }
+    }
+
+    async function pushStateToCloud(notify = true) {
+      if (!state.cloudSyncUrl) {
+        if (notify) showToast('Primero pega tu URL de nube (Firebase / API).', 'amber');
+        return;
+      }
+      if (!navigator.onLine) {
+        if (notify) showToast('Sin internet: se subirá automáticamente al reconectar.', 'amber');
+        return;
+      }
+      try {
+        const publicPayload = {
+          lastUpdatedAt: state.lastUpdatedAt || Date.now(),
+          activeTournamentId: state.activeTournamentId,
+          tournaments: state.tournaments
+        };
+        const res = await fetch(state.cloudSyncUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(publicPayload)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        offlinePendingOps = 0;
+        updateNetworkStatusUI();
+        if (notify) showToast('☁️ Datos publicados en el website correctamente.', 'emerald');
+      } catch (err) {
+        if (notify) showToast('Error al subir a la nube. Verifica los permisos de tu URL.', 'red');
+      }
+    }
+
+    async function pullStateFromCloud(notify = false) {
+      if (!state.cloudSyncUrl || !navigator.onLine) return;
+      try {
+        const res = await fetch(state.cloudSyncUrl, { cache: 'no-store' });
+        if (!res.ok) return;
+        const remote = await res.json();
+        if (remote && Array.isArray(remote.tournaments)) {
+          if (!state.lastUpdatedAt || (remote.lastUpdatedAt && remote.lastUpdatedAt > state.lastUpdatedAt) || notify) {
+            state.tournaments = remote.tournaments;
+            state.activeTournamentId = remote.activeTournamentId || (remote.tournaments[0]?.id || '');
+            state.lastUpdatedAt = remote.lastUpdatedAt || Date.now();
+            openFlagDeskIDB().then(db => {
+              const tx = db.transaction('appState', 'readwrite');
+              tx.objectStore('appState').put(state, 'main');
+            }).catch(() => {});
+            renderAll();
+            if (notify) showToast('⬇️ Website actualizado con los últimos datos del teléfono.', 'emerald');
+          }
+        }
+      } catch (_) {
+        if (notify) showToast('No se pudieron descargar datos de la URL de nube.', 'red');
+      }
     }
 
     function showToast(msg, tone = 'purple') {
@@ -1173,6 +1304,26 @@
       `;
     }
 
+    async function handleTeamLogoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      pendingTeamLogoDataUrl = await compressImageFileToDataUrl(file, 360, 0.8);
+      const prev = document.getElementById('team-logo-preview');
+      if (prev) prev.src = pendingTeamLogoDataUrl;
+    }
+
+    async function handleUpdateExistingTeamLogo(teamId, e) {
+      const t = getActiveTournament();
+      const file = e.target.files?.[0];
+      if (!t || !file) return;
+      const tm = t.teams.find(x => x.id === teamId);
+      if (!tm) return;
+      tm.logoUrl = await compressImageFileToDataUrl(file, 360, 0.8);
+      saveState();
+      renderAll();
+      showToast(`🛡️ Logotipo de "${tm.name}" actualizado en todo el sistema.`, 'emerald');
+    }
+
     async function handlePlayerPhotoUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -1254,6 +1405,10 @@
       const t = getActiveTournament();
       if (!t) return showToast('Primero crea un torneo desde la Consola Maestra (toca 5 veces el logo FLAGDESK).', 'red');
 
+      if (!pendingTeamLogoDataUrl) {
+        return showToast('Por favor carga la imagen con el logotipo oficial del equipo.', 'red');
+      }
+
       const name = document.getElementById('team-name-input').value.trim();
       const categoryId = document.getElementById('team-category-select').value;
       const coach = document.getElementById('team-coach-input').value.trim();
@@ -1266,13 +1421,17 @@
         code,
         categoryId,
         coach,
-        color
+        color,
+        logoUrl: pendingTeamLogoDataUrl
       });
       saveState();
       e.target.reset();
+      pendingTeamLogoDataUrl = '';
+      const logoPrev = document.getElementById('team-logo-preview');
+      if (logoPrev) logoPrev.src = buildTeamLogoSvg('EQ', '#5B189A');
       previewTeamUniqueCode();
       renderAll();
-      showToast(`🛡️ Equipo "${name}" registrado (${code}).`, 'emerald');
+      showToast(`🛡️ Equipo "${name}" registrado con su logotipo oficial (${code}).`, 'emerald');
     }
 
     function renderTeamsDirectory() {
@@ -1280,7 +1439,7 @@
       const grid = document.getElementById('teams-directory-grid');
       if (!grid) return;
       if (!t || !t.teams.length) {
-        grid.innerHTML = `<div class="col-span-full stadium-card rounded-2xl p-6 text-center text-xs text-zinc-400">Aún no hay equipos inscritos${t ? ` en "${t.name}"` : ''}. Usa el formulario de la izquierda para dar de alta el primero.</div>`;
+        grid.innerHTML = `<div class="col-span-full stadium-card rounded-2xl p-6 text-center text-xs text-zinc-400">Aún no hay equipos inscritos${t ? ` en "${t.name}"` : ''}. Usa el formulario de la izquierda para dar de alta el primero con su logotipo.</div>`;
         return;
       }
       grid.innerHTML = t.teams.map(tm => {
@@ -1288,15 +1447,22 @@
         const roster = t.players.filter(p => p.teamId === tm.id);
         return `
           <div class="stadium-card rounded-2xl p-4 space-y-3">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl flex items-center justify-center font-display text-xl font-black text-white" style="background:${tm.color}">${tm.name.slice(0,2).toUpperCase()}</div>
-                <div>
-                  <h4 class="font-display text-xl font-extrabold uppercase text-white leading-none">${tm.name}</h4>
-                  <p class="text-[11px] text-zinc-400 mt-0.5">${cat ? cat.name : 'General'} • ${tm.coach}</p>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <img src="${getTeamLogoSrc(tm)}" alt="${tm.name}" class="w-12 h-12 rounded-2xl object-cover border-2 bg-obsidian shrink-0 shadow" style="border-color:${tm.color}" />
+                <div class="min-w-0">
+                  <h4 class="font-display text-xl font-extrabold uppercase text-white leading-none truncate">${tm.name}</h4>
+                  <p class="text-[11px] text-zinc-400 mt-1 truncate">${cat ? cat.name : 'General'} • ${tm.coach}</p>
                 </div>
               </div>
-              <span class="px-2.5 py-1 rounded-lg bg-electricPurple/20 border border-electricPurple/40 font-numeric text-xs font-extrabold text-purple-200">${tm.code}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-electricPurple/20 border border-electricPurple/40 font-numeric text-xs font-extrabold text-purple-200 shrink-0">${tm.code}</span>
+            </div>
+            <div class="flex items-center justify-between text-[11px] pt-1">
+              <span class="text-zinc-400">${roster.length} jugador${roster.length === 1 ? '' : 'es'}</span>
+              <label class="cursor-pointer text-purple-300 hover:text-white font-bold">
+                🖼️ Cambiar logo
+                <input type="file" accept="image/*" onchange="handleUpdateExistingTeamLogo('${tm.id}', event)" class="hidden" />
+              </label>
             </div>
             <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slateBorder/60">
               ${roster.length ? roster.map(p => `
@@ -1375,6 +1541,11 @@
                 <span class="px-2 py-0.5 rounded bg-obsidian/90 border border-slateBorder text-[11px] text-zinc-200">${t.durationLabel}</span>
               </div>
               <p class="text-xs text-zinc-200 pt-1"><strong>Categorías:</strong> ${t.categories.map(c => c.name).join(', ')}</p>
+              ${t.teams.length ? `
+                <div class="flex items-center gap-1.5 pt-1">
+                  ${t.teams.slice(0, 6).map(tm => `<img src="${getTeamLogoSrc(tm)}" title="${tm.name}" class="w-7 h-7 rounded-lg object-cover border border-purple-400/40 bg-obsidian" />`).join('')}
+                </div>
+              ` : ''}
             </div>
             <div class="relative z-10 flex items-center justify-between pt-3 border-t border-slateBorder/70">
               <span class="text-[11px] text-zinc-300">${t.teams.length} equipos • ${t.players.length} jugadores</span>
@@ -1468,16 +1639,18 @@
                   <span class="text-zinc-400">${g.field}</span>
                 </div>
                 <div class="grid grid-cols-3 items-center text-center gap-2">
-                  <div>
-                    <p class="font-display text-xl font-black uppercase text-white">${home.name}</p>
+                  <div class="flex flex-col items-center">
+                    <img src="${getTeamLogoSrc(home)}" alt="${home.name}" class="w-12 h-12 rounded-2xl object-cover border border-purple-400/40 bg-slateDark mb-1.5 shadow" />
+                    <p class="font-display text-lg sm:text-xl font-black uppercase text-white leading-tight">${home.name}</p>
                     <p class="text-[10px] text-purple-300 mt-0.5">TF: ${'●'.repeat(g.homeTimeouts)}${'○'.repeat(2 - g.homeTimeouts)}</p>
                   </div>
                   <div class="bg-slateDark rounded-xl py-2 px-3 border border-slateBorder">
                     <div class="font-numeric text-3xl font-black text-white">${g.homeScore} - ${g.awayScore}</div>
                     <div class="font-numeric text-xs font-bold text-emerald-400 mt-0.5">⏱️ ${formatClock(g.gameSeconds)}</div>
                   </div>
-                  <div>
-                    <p class="font-display text-xl font-black uppercase text-white">${away.name}</p>
+                  <div class="flex flex-col items-center">
+                    <img src="${getTeamLogoSrc(away)}" alt="${away.name}" class="w-12 h-12 rounded-2xl object-cover border border-purple-400/40 bg-slateDark mb-1.5 shadow" />
+                    <p class="font-display text-lg sm:text-xl font-black uppercase text-white leading-tight">${away.name}</p>
                     <p class="text-[10px] text-purple-300 mt-0.5">TF: ${'●'.repeat(g.awayTimeouts)}${'○'.repeat(2 - g.awayTimeouts)}</p>
                   </div>
                 </div>
@@ -1510,7 +1683,7 @@
         tbody.innerHTML = rows.map((r, idx) => `
           <tr class="bg-obsidian/80 hover:bg-electricPurple/20">
             <td class="p-3 font-numeric font-bold text-purple-300">${idx + 1}</td>
-            <td class="p-3 font-bold text-white">${r.tm.name}</td>
+            <td class="p-3">${renderTeamBadgeHtml(r.tm, 'w-8 h-8', 'font-bold text-white')}</td>
             <td class="p-3 text-zinc-400">${r.catName}</td>
             <td class="p-3 text-center font-numeric">${r.jj}</td>
             <td class="p-3 text-center font-numeric text-emerald-400 font-bold">${r.jg}</td>
@@ -1536,12 +1709,18 @@
           return `
             <div class="rounded-2xl bg-obsidian/90 backdrop-blur-sm border border-slateBorder p-4 space-y-2.5">
               <h4 class="font-display text-lg font-extrabold uppercase text-purple-200">${c.title}</h4>
-              ${top.length ? top.map((p, i) => `
-                <div onclick="openPlayerProfileModal('${p.id}')" class="flex items-center justify-between p-2 rounded-xl bg-slateDark/80 hover:bg-electricPurple/20 cursor-pointer text-xs">
-                  <span class="truncate text-white font-semibold">${i + 1}. #${p.jersey} ${p.name.split(' ')[0]}</span>
-                  <span class="font-numeric font-extrabold text-neonViolet">${p.stats[c.key] || 0} ${c.unit}</span>
-                </div>
-              `).join('') : '<p class="text-xs text-zinc-500">Sin registros</p>'}
+              ${top.length ? top.map((p, i) => {
+                const tm = t.teams.find(x => x.id === p.teamId);
+                return `
+                  <div onclick="openPlayerProfileModal('${p.id}')" class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slateDark/80 hover:bg-electricPurple/20 cursor-pointer text-xs">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <img src="${getTeamLogoSrc(tm)}" class="w-6 h-6 rounded-md object-cover shrink-0" />
+                      <span class="truncate text-white font-semibold">${i + 1}. #${p.jersey} ${p.name.split(' ')[0]}</span>
+                    </div>
+                    <span class="font-numeric font-extrabold text-neonViolet shrink-0">${p.stats[c.key] || 0} ${c.unit}</span>
+                  </div>
+                `;
+              }).join('') : '<p class="text-xs text-zinc-500">Sin registros</p>'}
             </div>
           `;
         }).join('');
@@ -1552,9 +1731,9 @@
           const roster = t.players.filter(p => p.teamId === tm.id);
           return `
             <div class="rounded-2xl bg-obsidian/90 backdrop-blur-sm border border-slateBorder p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <h4 class="font-display text-xl font-black uppercase text-white">${tm.name}</h4>
-                <span class="font-numeric text-xs text-purple-300 font-bold">${tm.code}</span>
+              <div class="flex items-center justify-between gap-2">
+                ${renderTeamBadgeHtml(tm, 'w-10 h-10', 'font-display text-xl font-black uppercase text-white')}
+                <span class="font-numeric text-xs text-purple-300 font-bold shrink-0">${tm.code}</span>
               </div>
               <div class="space-y-1.5">
                 ${roster.map(p => `
@@ -1616,7 +1795,6 @@
       const t = getActiveTournament();
       box.innerHTML = `
         <div class="space-y-6">
-          <!-- CONTROL DE LIMPIEZA DE BASE DE DATOS ARRIBA -->
           <div class="stadium-card rounded-3xl p-5 border-2 border-red-500/60 bg-red-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h4 class="font-display text-2xl font-black uppercase text-red-300">🧹 Vaciar Base de Datos y Ejemplos</h4>
@@ -1865,13 +2043,16 @@
               </div>
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 ${[
-                  { label: 'LOCAL: ' + home.name, teamId: home.id, roster: homeRoster },
-                  { label: 'VISITANTE: ' + away.name, teamId: away.id, roster: awayRoster }
+                  { label: 'LOCAL', teamObj: home, teamId: home.id, roster: homeRoster },
+                  { label: 'VISITANTE', teamObj: away, teamId: away.id, roster: awayRoster }
                 ].map(side => `
                   <div class="space-y-3">
-                    <div class="flex items-center justify-between">
-                      <h4 class="font-display text-xl font-black uppercase text-purple-200">${side.label}</h4>
-                      <button onclick="markAllTeamPresent('${game.id}', '${side.teamId}')" class="px-2.5 py-1 rounded-lg bg-electricPurple/20 border border-electricPurple/50 text-[11px] font-bold text-purple-200">✓ Todos Presentes</button>
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <img src="${getTeamLogoSrc(side.teamObj)}" class="w-9 h-9 rounded-xl object-cover border border-purple-400/40 shrink-0" />
+                        <h4 class="font-display text-xl font-black uppercase text-purple-200 truncate">${side.label}: ${side.teamObj.name}</h4>
+                      </div>
+                      <button onclick="markAllTeamPresent('${game.id}', '${side.teamId}')" class="px-2.5 py-1 rounded-lg bg-electricPurple/20 border border-electricPurple/50 text-[11px] font-bold text-purple-200 shrink-0">✓ Todos Presentes</button>
                     </div>
                     <div class="space-y-2.5">
                       ${side.roster.map(p => {
@@ -1902,8 +2083,9 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
               <div class="lg:col-span-6 stadium-card rounded-3xl p-6 space-y-5">
                 <div class="grid grid-cols-3 items-center text-center gap-2 bg-obsidian p-4 rounded-2xl border border-electricPurple/40">
-                  <div>
-                    <p class="font-display text-xl font-black uppercase text-white">${home.name}</p>
+                  <div class="flex flex-col items-center">
+                    <img src="${getTeamLogoSrc(home)}" class="w-11 h-11 rounded-xl object-cover border border-purple-400/40 mb-1" />
+                    <p class="font-display text-lg font-black uppercase text-white leading-tight">${home.name}</p>
                     <p class="font-numeric text-4xl font-black text-neonViolet my-1">${game.homeScore}</p>
                     <p class="text-[11px] text-zinc-300">TF: ${'●'.repeat(game.homeTimeouts)}${'○'.repeat(2 - game.homeTimeouts)}</p>
                     <button onclick="callTeamTimeout('${game.id}', 'home')" ${game.homeTimeouts <= 0 ? 'disabled' : ''} class="mt-2 px-2.5 py-1 rounded-lg bg-amber-600/80 disabled:opacity-40 text-[10px] font-extrabold text-white">⏸️ Pedir TF Local</button>
@@ -1914,8 +2096,9 @@
                     <div class="font-numeric text-lg font-extrabold ${game.playSeconds <= 5 ? 'text-red-400 animate-pulse' : 'text-amber-300'}">Jugada: ${game.playSeconds}s</div>
                     ${game.timeoutRunning ? `<div class="font-numeric text-xs font-extrabold text-red-300 bg-red-950 px-2 py-0.5 rounded">TF 30s: ${game.timeoutSeconds}s</div>` : ''}
                   </div>
-                  <div>
-                    <p class="font-display text-xl font-black uppercase text-white">${away.name}</p>
+                  <div class="flex flex-col items-center">
+                    <img src="${getTeamLogoSrc(away)}" class="w-11 h-11 rounded-xl object-cover border border-purple-400/40 mb-1" />
+                    <p class="font-display text-lg font-black uppercase text-white leading-tight">${away.name}</p>
                     <p class="font-numeric text-4xl font-black text-purple-300 my-1">${game.awayScore}</p>
                     <p class="text-[11px] text-zinc-300">TF: ${'●'.repeat(game.awayTimeouts)}${'○'.repeat(2 - game.awayTimeouts)}</p>
                     <button onclick="callTeamTimeout('${game.id}', 'away')" ${game.awayTimeouts <= 0 ? 'disabled' : ''} class="mt-2 px-2.5 py-1 rounded-lg bg-amber-600/80 disabled:opacity-40 text-[10px] font-extrabold text-white">⏸️ Pedir TF Visita</button>
@@ -1936,11 +2119,15 @@
               </div>
 
               <div class="lg:col-span-6 stadium-card rounded-3xl p-6 space-y-4">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2">
                   <h3 class="font-display text-2xl font-black uppercase text-white">⚡ Captura Rápida por # de Jersey</h3>
                   <div class="inline-flex rounded-xl bg-obsidian p-1 border border-slateBorder">
-                    <button onclick="state.refActiveSide='home'; renderRefereeConsole();" class="px-3 py-1 rounded-lg text-xs font-extrabold ${state.refActiveSide === 'home' ? 'bg-electricPurple text-white' : 'text-zinc-400'}">${home.name}</button>
-                    <button onclick="state.refActiveSide='away'; renderRefereeConsole();" class="px-3 py-1 rounded-lg text-xs font-extrabold ${state.refActiveSide === 'away' ? 'bg-electricPurple text-white' : 'text-zinc-400'}">${away.name}</button>
+                    <button onclick="state.refActiveSide='home'; renderRefereeConsole();" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-extrabold ${state.refActiveSide === 'home' ? 'bg-electricPurple text-white' : 'text-zinc-400'}">
+                      <img src="${getTeamLogoSrc(home)}" class="w-4 h-4 rounded object-cover" /> ${home.name}
+                    </button>
+                    <button onclick="state.refActiveSide='away'; renderRefereeConsole();" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-extrabold ${state.refActiveSide === 'away' ? 'bg-electricPurple text-white' : 'text-zinc-400'}">
+                      <img src="${getTeamLogoSrc(away)}" class="w-4 h-4 rounded object-cover" /> ${away.name}
+                    </button>
                   </div>
                 </div>
 
@@ -2200,10 +2387,13 @@
       body.innerHTML = `
         <div class="flex flex-col sm:flex-row items-center gap-4">
           <img src="${p.photoUrl}" class="w-24 h-24 rounded-2xl object-cover border-2 border-neonViolet" />
-          <div class="text-center sm:text-left">
+          <div class="text-center sm:text-left space-y-1">
             <span class="px-2 py-0.5 rounded bg-electricPurple/20 text-xs font-numeric font-extrabold text-purple-200">#${p.jersey} • ${p.pos}</span>
-            <h4 class="font-display text-2xl font-black uppercase text-white mt-1">${p.name}</h4>
-            <p class="text-xs text-zinc-400">${team?.name || ''} • CURP: <span class="font-numeric text-zinc-200">${p.curp}</span></p>
+            <h4 class="font-display text-2xl font-black uppercase text-white">${p.name}</h4>
+            <div class="flex items-center justify-center sm:justify-start gap-2">
+              <img src="${getTeamLogoSrc(team)}" class="w-6 h-6 rounded-md object-cover border border-purple-400/40" />
+              <p class="text-xs text-zinc-300 font-bold">${team?.name || ''} • CURP: <span class="font-numeric text-zinc-200">${p.curp}</span></p>
+            </div>
           </div>
         </div>
         <div class="grid grid-cols-4 gap-2 text-center">
@@ -2243,25 +2433,35 @@
 
     function updateNetworkStatusUI() {
       const online = navigator.onLine;
+      const hasCloud = !!(state.cloudSyncUrl && state.cloudSyncUrl.trim());
       const badge = document.getElementById('network-status-badge');
       const modalLabel = document.getElementById('offline-modal-net-label');
+      const cloudPill = document.getElementById('cloud-sync-pill');
       if (badge) {
         badge.className = online
           ? 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-500/40 text-[11px] font-extrabold text-emerald-300 transition'
           : 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-950/90 border border-amber-500/50 text-[11px] font-extrabold text-amber-300 transition animate-pulse';
         badge.innerHTML = online
-          ? `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="hidden md:inline">Online • IDB</span>`
+          ? `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span class="hidden md:inline">${hasCloud ? 'Nube + IDB' : 'Online • IDB'}</span>`
           : `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Offline (${offlinePendingOps})</span>`;
+      }
+      if (cloudPill) {
+        cloudPill.className = hasCloud
+          ? 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+          : 'px-2 py-0.5 rounded text-[10px] font-bold bg-zinc-800 text-zinc-400';
+        cloudPill.textContent = hasCloud ? '☁️ Nube Activa' : 'Solo Local';
       }
       if (modalLabel) {
         modalLabel.textContent = online
-          ? 'Conectado • Almacenamiento IndexedDB activo y listo'
+          ? (hasCloud ? 'Conectado • Sincronización automática entre teléfono y website activa' : 'Conectado • Conecta tu URL de nube para sincronizar teléfono y website')
           : `Modo Avión / Sin Señal • ${offlinePendingOps} cambios guardados localmente`;
       }
     }
 
     function openOfflineSyncModal() {
       updateNetworkStatusUI();
+      const urlInput = document.getElementById('cloud-sync-url-input');
+      if (urlInput) urlInput.value = state.cloudSyncUrl || '';
       const rawBytes = new Blob([JSON.stringify(state)]).size;
       const sizeEl = document.getElementById('offline-db-size-label');
       const pendEl = document.getElementById('offline-pending-count');
@@ -2322,7 +2522,8 @@
 
     window.addEventListener('online', () => {
       updateNetworkStatusUI();
-      showToast('🌐 Conexión restablecida. Datos listos para sincronizar.', 'emerald');
+      if (state.cloudSyncUrl) pushStateToCloud(false);
+      showToast('🌐 Conexión restablecida. Sincronizando cambios...', 'emerald');
     });
     window.addEventListener('offline', () => {
       updateNetworkStatusUI();
@@ -2405,9 +2606,11 @@
 
     window.onload = async function () {
       initInstallablePWA();
-      updateNetworkStatusUI();
       await hydrateStateFromIDB();
+      updateNetworkStatusUI();
       previewTeamUniqueCode();
+      const teamLogoPrev = document.getElementById('team-logo-preview');
+      if (teamLogoPrev) teamLogoPrev.src = buildTeamLogoSvg('EQ', '#5B189A');
       const photoPrev = document.getElementById('player-photo-preview');
       if (photoPrev) photoPrev.src = buildPlayerAvatarSvg('FD', '#1E1B4B');
       const idPrev = document.getElementById('player-id-doc-preview');
@@ -2417,6 +2620,10 @@
         openSuperAdminGate();
       }
       renderAll();
+      if (state.cloudSyncUrl && navigator.onLine) {
+        pullStateFromCloud(false);
+        setInterval(() => { if (navigator.onLine && state.cloudSyncUrl) pullStateFromCloud(false); }, 15000);
+      }
     };
   </script>
 </body>
