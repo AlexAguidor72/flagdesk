@@ -1025,7 +1025,9 @@
       const box = document.getElementById('auth-header-controls');
       if (!box) return;
       if (state.currentUser) {
+        const isSuperAdmin = state.currentUser.role === 'SUPER_ADMIN';
         box.innerHTML = `
+          ${isSuperAdmin ? `<button onclick="wipeAllApplicationData(true)" title="Borrar todos los datos" class="px-2.5 py-1.5 rounded-xl bg-red-700 hover:bg-red-600 text-[11px] font-extrabold text-white">🧹 Vaciar</button>` : ''}
           <span class="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-electricPurple/20 border border-electricPurple/40 text-[11px] font-bold text-purple-200">${state.currentUser.name}</span>
           <button onclick="logoutUser()" class="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-200">Salir</button>
         `;
@@ -1560,6 +1562,18 @@
       const t = getActiveTournament();
       box.innerHTML = `
         <div class="space-y-6">
+          <!-- CONTROL DE LIMPIEZA DE BASE DE DATOS ARRIBA -->
+          <div class="stadium-card rounded-3xl p-5 border-2 border-red-500/60 bg-red-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h4 class="font-display text-2xl font-black uppercase text-red-300">🧹 Vaciar Base de Datos y Ejemplos</h4>
+              <p class="text-xs text-zinc-300">Borra todos los torneos, equipos, jugadores y resultados guardados para dejar la app 100% limpia.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <button type="button" onclick="wipeAllApplicationData(true)" class="px-5 py-3 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-extrabold text-white uppercase shadow-lg">🗑️ Borrar Todo Ahora</button>
+              <button type="button" onclick="restoreSampleDemoData()" class="px-4 py-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-extrabold text-zinc-200 uppercase">🎭 Cargar Demo</button>
+            </div>
+          </div>
+
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="stadium-card rounded-3xl p-6 space-y-4">
               <h3 class="font-display text-2xl font-black uppercase text-white">🏆 Crear Nuevo Torneo</h3>
@@ -1590,18 +1604,6 @@
                   ${t.categories.map(c => `<span class="px-2.5 py-1 rounded-lg bg-obsidian border border-slateBorder text-[11px] text-purple-200">${c.name} (${c.gender} • ${c.minAge}-${c.maxAge}a)</span>`).join('')}
                 </div>
               ` : '<p class="text-xs text-zinc-400">Crea primero un torneo en el panel izquierdo para agregarle categorías.</p>'}
-            </div>
-          </div>
-
-          <!-- CONTROL DE LIMPIEZA DE BASE DE DATOS -->
-          <div class="stadium-card rounded-3xl p-6 border border-red-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h4 class="font-display text-xl font-black uppercase text-red-300">🧹 Mantenimiento de Base de Datos</h4>
-              <p class="text-xs text-zinc-400">Elimina todos los torneos, equipos, jugadores y marcadores almacenados en este dispositivo para dejar la plataforma en blanco.</p>
-            </div>
-            <div class="flex flex-wrap gap-2 shrink-0">
-              <button type="button" onclick="wipeAllApplicationData(true)" class="px-4 py-2.5 rounded-xl bg-red-700 hover:bg-red-600 text-xs font-extrabold text-white uppercase">Borrar Todo</button>
-              <button type="button" onclick="restoreSampleDemoData()" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-extrabold text-zinc-200 uppercase">Cargar Demo</button>
             </div>
           </div>
         </div>
