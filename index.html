@@ -112,7 +112,7 @@
       <div class="flex items-center gap-1.5">
         <button type="button" onclick="openOfflineSyncModal()" id="network-status-badge" title="Sincronización Nube y Almacenamiento Offline" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-500/40 text-[11px] font-extrabold text-emerald-300 transition">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span class="hidden md:inline">Online • IDB</span>
+          <span class="hidden md:inline">Nube + IDB</span>
         </button>
         <div class="flex items-center gap-1.5" id="auth-header-controls"></div>
       </div>
@@ -596,7 +596,7 @@
           <span class="text-xl">☁️</span>
           <div>
             <h3 class="font-display text-2xl font-extrabold uppercase text-white leading-none">Sincronización Nube &amp; Motor Offline</h3>
-            <p id="offline-modal-net-label" class="text-[11px] text-emerald-400 mt-0.5">Sincroniza tu teléfono con el website en tiempo real</p>
+            <p id="offline-modal-net-label" class="text-[11px] text-emerald-400 mt-0.5">Conectado a Firebase FlagDesk en tiempo real</p>
           </div>
         </div>
         <button onclick="closeOfflineSyncModal()" class="w-8 h-8 rounded-lg bg-zinc-800 text-zinc-300 font-bold">✕</button>
@@ -606,12 +606,12 @@
         <div class="bg-obsidian p-4 rounded-xl border border-purple-500/50 space-y-2.5">
           <div class="flex items-center justify-between">
             <p class="font-bold text-purple-200 uppercase">☁️ 1. Sincronización Automática Teléfono ↔ Website</p>
-            <span id="cloud-sync-pill" class="px-2 py-0.5 rounded text-[10px] font-bold bg-zinc-800 text-zinc-400">Solo Local</span>
+            <span id="cloud-sync-pill" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">☁️ Nube Activa</span>
           </div>
-          <p class="text-[11px] text-zinc-400">Pega aquí la URL de tu base en la nube (ej. <code>https://tu-proyecto-default-rtdb.firebaseio.com/flagdesk.json</code>) tanto en tu teléfono como en tu computadora para que todo se publique automáticamente en el website.</p>
-          <input id="cloud-sync-url-input" type="url" placeholder="https://tu-app-default-rtdb.firebaseio.com/flagdesk.json" class="w-full px-3 py-2 rounded-xl bg-slateDark border border-slateBorder text-white text-xs" />
+          <p class="text-[11px] text-zinc-400">Conectado por defecto a tu servidor <strong>Firebase FlagDesk</strong>. Cada torneo, logotipo de equipo, jugador o punto registrado se publica automáticamente en el website.</p>
+          <input id="cloud-sync-url-input" type="url" value="https://flagdesk-fd77f-default-rtdb.firebaseio.com/flagdesk.json" class="w-full px-3 py-2 rounded-xl bg-slateDark border border-slateBorder text-white text-xs" />
           <div class="grid grid-cols-3 gap-2 pt-1">
-            <button type="button" onclick="saveCloudSyncUrl()" class="py-2 px-2.5 rounded-xl bg-electricPurple hover:bg-electricPurpleHover text-white font-bold text-[11px]">💾 Conectar URL</button>
+            <button type="button" onclick="saveCloudSyncUrl()" class="py-2 px-2.5 rounded-xl bg-electricPurple hover:bg-electricPurpleHover text-white font-bold text-[11px]">💾 Guardar URL</button>
             <button type="button" onclick="pushStateToCloud(true)" class="py-2 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px]">⬆️ Subir a Web</button>
             <button type="button" onclick="pullStateFromCloud(true)" class="py-2 px-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[11px]">⬇️ Bajar de Web</button>
           </div>
@@ -661,6 +661,8 @@
   </div>
 
   <script>
+    const DEFAULT_CLOUD_SYNC_URL = 'https://flagdesk-fd77f-default-rtdb.firebaseio.com/flagdesk.json';
+
     function buildTeamLogoSvg(initials = 'EQ', bg = '#5B189A') {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><rect width="160" height="160" rx="28" fill="${bg}"/><path d="M80 20 L132 38 V82 C132 116 110 138 80 148 C50 138 28 116 28 82 V38 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="6"/><text x="80" y="96" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="900" font-size="46">${initials}</text></svg>`;
       return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
@@ -710,7 +712,7 @@
         activeTournamentId: '',
         selectedGameId: '',
         renapoEndpoint: '',
-        cloudSyncUrl: localStorage.getItem('flagdesk_cloud_sync_url') || '',
+        cloudSyncUrl: localStorage.getItem('flagdesk_cloud_sync_url') || DEFAULT_CLOUD_SYNC_URL,
         lastUpdatedAt: 0,
         currentUser: null,
         users: [
@@ -839,7 +841,7 @@
         return;
       }
       const preservedUser = state.currentUser;
-      const preservedCloudUrl = state.cloudSyncUrl || localStorage.getItem('flagdesk_cloud_sync_url') || '';
+      const preservedCloudUrl = state.cloudSyncUrl || DEFAULT_CLOUD_SYNC_URL;
       state = createCleanBlankState();
       state.currentUser = preservedUser;
       state.cloudSyncUrl = preservedCloudUrl;
@@ -894,7 +896,7 @@
         } catch (_) {}
       }
       if (!state.cloudSyncUrl) {
-        state.cloudSyncUrl = localStorage.getItem('flagdesk_cloud_sync_url') || '';
+        state.cloudSyncUrl = localStorage.getItem('flagdesk_cloud_sync_url') || DEFAULT_CLOUD_SYNC_URL;
       }
     }
 
@@ -915,30 +917,26 @@
 
       if (state.cloudSyncUrl && navigator.onLine) {
         clearTimeout(cloudPushTimer);
-        cloudPushTimer = setTimeout(() => { pushStateToCloud(false); }, 650);
+        cloudPushTimer = setTimeout(() => { pushStateToCloud(false); }, 500);
       }
     }
 
     function saveCloudSyncUrl() {
       const inp = document.getElementById('cloud-sync-url-input');
-      const url = (inp?.value || '').trim();
-      state.cloudSyncUrl = url;
-      try { localStorage.setItem('flagdesk_cloud_sync_url', url); } catch (_) {}
+      let url = (inp?.value || '').trim();
+      if (url && !url.endsWith('.json')) {
+        url = url.replace(/\/+$/, '') + '/flagdesk.json';
+      }
+      state.cloudSyncUrl = url || DEFAULT_CLOUD_SYNC_URL;
+      try { localStorage.setItem('flagdesk_cloud_sync_url', state.cloudSyncUrl); } catch (_) {}
       saveState();
       updateNetworkStatusUI();
-      if (url) {
-        showToast('☁️ URL de sincronización conectada. Sincronizando con el website...', 'emerald');
-        pushStateToCloud(true);
-      } else {
-        showToast('Sincronización en nube desactivada (modo solo local).', 'purple');
-      }
+      showToast('☁️ URL de Firebase conectada. Sincronizando...', 'emerald');
+      pushStateToCloud(true);
     }
 
     async function pushStateToCloud(notify = true) {
-      if (!state.cloudSyncUrl) {
-        if (notify) showToast('Primero pega tu URL de nube (Firebase / API).', 'amber');
-        return;
-      }
+      const targetUrl = state.cloudSyncUrl || DEFAULT_CLOUD_SYNC_URL;
       if (!navigator.onLine) {
         if (notify) showToast('Sin internet: se subirá automáticamente al reconectar.', 'amber');
         return;
@@ -949,7 +947,7 @@
           activeTournamentId: state.activeTournamentId,
           tournaments: state.tournaments
         };
-        const res = await fetch(state.cloudSyncUrl, {
+        const res = await fetch(targetUrl, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(publicPayload)
@@ -959,14 +957,15 @@
         updateNetworkStatusUI();
         if (notify) showToast('☁️ Datos publicados en el website correctamente.', 'emerald');
       } catch (err) {
-        if (notify) showToast('Error al subir a la nube. Verifica los permisos de tu URL.', 'red');
+        if (notify) showToast('Error al subir a Firebase. Verifica que las Reglas estén en true.', 'red');
       }
     }
 
     async function pullStateFromCloud(notify = false) {
-      if (!state.cloudSyncUrl || !navigator.onLine) return;
+      const targetUrl = state.cloudSyncUrl || DEFAULT_CLOUD_SYNC_URL;
+      if (!targetUrl || !navigator.onLine) return;
       try {
-        const res = await fetch(state.cloudSyncUrl, { cache: 'no-store' });
+        const res = await fetch(targetUrl, { cache: 'no-store' });
         if (!res.ok) return;
         const remote = await res.json();
         if (remote && Array.isArray(remote.tournaments)) {
@@ -979,11 +978,11 @@
               tx.objectStore('appState').put(state, 'main');
             }).catch(() => {});
             renderAll();
-            if (notify) showToast('⬇️ Website actualizado con los últimos datos del teléfono.', 'emerald');
+            if (notify) showToast('⬇️ Website actualizado con los últimos datos de Firebase.', 'emerald');
           }
         }
       } catch (_) {
-        if (notify) showToast('No se pudieron descargar datos de la URL de nube.', 'red');
+        if (notify) showToast('No se pudieron descargar datos de Firebase.', 'red');
       }
     }
 
@@ -2461,7 +2460,7 @@
     function openOfflineSyncModal() {
       updateNetworkStatusUI();
       const urlInput = document.getElementById('cloud-sync-url-input');
-      if (urlInput) urlInput.value = state.cloudSyncUrl || '';
+      if (urlInput) urlInput.value = state.cloudSyncUrl || DEFAULT_CLOUD_SYNC_URL;
       const rawBytes = new Blob([JSON.stringify(state)]).size;
       const sizeEl = document.getElementById('offline-db-size-label');
       const pendEl = document.getElementById('offline-pending-count');
@@ -2622,7 +2621,7 @@
       renderAll();
       if (state.cloudSyncUrl && navigator.onLine) {
         pullStateFromCloud(false);
-        setInterval(() => { if (navigator.onLine && state.cloudSyncUrl) pullStateFromCloud(false); }, 15000);
+        setInterval(() => { if (navigator.onLine && state.cloudSyncUrl) pullStateFromCloud(false); }, 10000);
       }
     };
   </script>
