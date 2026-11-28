@@ -277,7 +277,7 @@
         <div id="tournament-catalog-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
 
-      <!-- CENTRO OFICIAL DEL TORNEO ACTIVO (SOPORTA FONDO DE PANTALLA PERSONALIZADO) -->
+      <!-- CENTRO OFICIAL DEL TORNEO ACTIVO -->
       <div id="active-tournament-center" class="stadium-card rounded-3xl p-5 sm:p-7 space-y-6 relative overflow-hidden">
         <div id="active-tourney-bg-layer" class="hidden absolute inset-0 bg-cover bg-center opacity-25 pointer-events-none transition-all duration-500"></div>
         <div id="active-tourney-bg-scrim" class="hidden absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/85 to-obsidian/95 pointer-events-none"></div>
@@ -348,7 +348,7 @@
       <div id="tourneyadmin-content"></div>
     </section>
 
-    <!-- MODULE 3: TEAM REGISTRATION (CON LOGOTIPO OFICIAL OBLIGATORIO) -->
+    <!-- MODULE 3: TEAM REGISTRATION -->
     <section id="tab-teams" class="tab-section hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-5 stadium-card rounded-3xl p-6 space-y-4">
@@ -530,7 +530,7 @@
     </div>
   </div>
 
-  <!-- PRIVATE SUPER ADMIN PORTAL MODAL (HIDDEN FROM PUBLIC UI) -->
+  <!-- PRIVATE SUPER ADMIN PORTAL MODAL -->
   <div id="superadmin-gate-modal" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
     <div class="bg-slateDark border border-amber-500/50 rounded-2xl max-w-md w-full p-6 space-y-4 purple-glow">
       <div class="flex items-center justify-between">
@@ -662,6 +662,22 @@
 
   <script>
     const DEFAULT_CLOUD_SYNC_URL = 'https://flagdesk-fd77f-default-rtdb.firebaseio.com/flagdesk.json';
+
+    function normalizeTourneyList(list) {
+      if (!list) return [];
+      const arr = Array.isArray(list) ? list : Object.values(list);
+      return arr.filter(Boolean).map(t => ({
+        ...t,
+        categories: Array.isArray(t.categories) ? t.categories : (t.categories ? Object.values(t.categories) : []),
+        teams: Array.isArray(t.teams) ? t.teams : (t.teams ? Object.values(t.teams) : []),
+        players: Array.isArray(t.players) ? t.players : (t.players ? Object.values(t.players) : []),
+        games: (Array.isArray(t.games) ? t.games : (t.games ? Object.values(t.games) : [])).map(g => ({
+          ...g,
+          plays: Array.isArray(g.plays) ? g.plays : (g.plays ? Object.values(g.plays) : []),
+          attendance: g.attendance || {}
+        }))
+      }));
+    }
 
     function buildTeamLogoSvg(initials = 'EQ', bg = '#5B189A') {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160"><rect width="160" height="160" rx="28" fill="${bg}"/><path d="M80 20 L132 38 V82 C132 116 110 138 80 148 C50 138 28 116 28 82 V38 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="6"/><text x="80" y="96" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-weight="900" font-size="46">${initials}</text></svg>`;
@@ -886,13 +902,17 @@
           req.onsuccess = () => resolve(req.result || null);
           req.onerror = () => resolve(null);
         });
-        if (saved && Array.isArray(saved.tournaments)) {
+        if (saved && saved.tournaments) {
           state = Object.assign(createDefaultState(), saved);
+          state.tournaments = normalizeTourneyList(state.tournaments);
         }
       } catch (err) {
         try {
           const fallback = localStorage.getItem('flagdesk_state_v1');
-          if (fallback) state = Object.assign(createDefaultState(), JSON.parse(fallback));
+          if (fallback) {
+            state = Object.assign(createDefaultState(), JSON.parse(fallback));
+            state.tournaments = normalizeTourneyList(state.tournaments);
+          }
         } catch (_) {}
       }
       if (!state.cloudSyncUrl) {
@@ -945,7 +965,7 @@
         const publicPayload = {
           lastUpdatedAt: state.lastUpdatedAt || Date.now(),
           activeTournamentId: state.activeTournamentId,
-          tournaments: state.tournaments
+          tournaments: normalizeTourneyList(state.tournaments)
         };
         const res = await fetch(targetUrl, {
           method: 'PUT',
@@ -957,7 +977,7 @@
         updateNetworkStatusUI();
         if (notify) showToast('☁️ Datos publicados en el website correctamente.', 'emerald');
       } catch (err) {
-        if (notify) showToast('Error al subir a Firebase. Verifica que las Reglas estén en true.', 'red');
+        if (notify) showToast(`Error al subir (${err.message}): activa .write: true en Reglas de Firebase.`, 'red');
       }
     }
 
@@ -966,23 +986,26 @@
       if (!targetUrl || !navigator.onLine) return;
       try {
         const res = await fetch(targetUrl, { cache: 'no-store' });
-        if (!res.ok) return;
+        if (!res.ok) throw new Error('HTTP ' + res.status + ' (Revisa Reglas .read: true)');
         const remote = await res.json();
-        if (remote && Array.isArray(remote.tournaments)) {
-          if (!state.lastUpdatedAt || (remote.lastUpdatedAt && remote.lastUpdatedAt > state.lastUpdatedAt) || notify) {
-            state.tournaments = remote.tournaments;
-            state.activeTournamentId = remote.activeTournamentId || (remote.tournaments[0]?.id || '');
-            state.lastUpdatedAt = remote.lastUpdatedAt || Date.now();
-            openFlagDeskIDB().then(db => {
-              const tx = db.transaction('appState', 'readwrite');
-              tx.objectStore('appState').put(state, 'main');
-            }).catch(() => {});
-            renderAll();
-            if (notify) showToast('⬇️ Website actualizado con los últimos datos de Firebase.', 'emerald');
-          }
+        if (!remote) {
+          if (notify) showToast('La nube Firebase aún está vacía. Sube primero desde tu teléfono.', 'amber');
+          return;
         }
-      } catch (_) {
-        if (notify) showToast('No se pudieron descargar datos de Firebase.', 'red');
+        const incomingTourneys = normalizeTourneyList(remote.tournaments);
+        if (!state.lastUpdatedAt || (remote.lastUpdatedAt && remote.lastUpdatedAt > state.lastUpdatedAt) || notify) {
+          state.tournaments = incomingTourneys;
+          state.activeTournamentId = remote.activeTournamentId || (incomingTourneys[0]?.id || '');
+          state.lastUpdatedAt = remote.lastUpdatedAt || Date.now();
+          openFlagDeskIDB().then(db => {
+            const tx = db.transaction('appState', 'readwrite');
+            tx.objectStore('appState').put(state, 'main');
+          }).catch(() => {});
+          renderAll();
+          if (notify) showToast(`⬇️ Website actualizado (${incomingTourneys.length} torneo(s) descargados).`, 'emerald');
+        }
+      } catch (err) {
+        if (notify) showToast(`No se pudieron descargar datos: ${err.message}`, 'red');
       }
     }
 
@@ -999,7 +1022,7 @@
       el.className = `pointer-events-auto px-4 py-3 rounded-2xl border text-xs font-bold shadow-xl backdrop-blur-md transition-all ${colors[tone] || colors.purple}`;
       el.textContent = msg;
       container.appendChild(el);
-      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 3400);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 4200);
     }
 
     function compressImageFileToDataUrl(file, maxDim = 560, quality = 0.76) {
@@ -1261,7 +1284,7 @@
 
       if (!nameInput.value.trim()) {
         for (const tour of state.tournaments) {
-          const existing = tour.players.find(p => p.curp === curp);
+          const existing = (tour.players || []).find(p => p.curp === curp);
           if (existing) {
             nameInput.value = existing.name;
             break;
@@ -1275,7 +1298,7 @@
           : '6. Identificación Oficial con Foto (INE / Pasaporte) *';
       }
 
-      if (t.players.some(p => p.curp === curp)) {
+      if ((t.players || []).some(p => p.curp === curp)) {
         banner.className = 'p-3.5 rounded-2xl bg-red-950/70 border border-red-500/50 text-red-200 font-bold';
         banner.textContent = `⛔ CURP ${curp} ya está inscrito en "${t.name}". No se permiten duplicados en el mismo torneo.`;
         return;
@@ -1315,7 +1338,7 @@
       const t = getActiveTournament();
       const file = e.target.files?.[0];
       if (!t || !file) return;
-      const tm = t.teams.find(x => x.id === teamId);
+      const tm = (t.teams || []).find(x => x.id === teamId);
       if (!tm) return;
       tm.logoUrl = await compressImageFileToDataUrl(file, 360, 0.8);
       saveState();
@@ -1342,7 +1365,7 @@
     function handleRegisterPlayer(e) {
       e.preventDefault();
       const t = getActiveTournament();
-      if (!t || !t.teams.length) return showToast('Primero crea un torneo y registra al menos un equipo.', 'red');
+      if (!t || !(t.teams || []).length) return showToast('Primero crea un torneo y registra al menos un equipo.', 'red');
 
       const teamId = document.getElementById('player-team-select').value;
       const categoryId = document.getElementById('player-category-select').value;
@@ -1354,7 +1377,7 @@
       const parsed = parseAndValidateCURP(curp);
       if (!parsed.valid) return showToast(parsed.reason, 'red');
 
-      const cat = t.categories.find(c => c.id === categoryId);
+      const cat = (t.categories || []).find(c => c.id === categoryId);
       if (cat) {
         if (cat.gender !== 'MIXTO' && cat.gender !== parsed.sex) {
           return showToast(`Sexo ${parsed.sexLabel} no permitido en ${cat.name}.`, 'red');
@@ -1364,7 +1387,7 @@
         }
       }
 
-      if (t.players.some(p => p.curp === curp)) {
+      if ((t.players || []).some(p => p.curp === curp)) {
         return showToast('Este CURP ya está inscrito en este torneo.', 'red');
       }
 
@@ -1375,6 +1398,7 @@
         return showToast('Adjunta tanto la fotografía de rostro como la identificación oficial/escolar.', 'red');
       }
 
+      t.players = t.players || [];
       t.players.push({
         id: 'pl-' + Date.now(),
         teamId,
@@ -1414,6 +1438,7 @@
       const color = document.getElementById('team-color-input').value;
       const code = document.getElementById('team-code-preview').textContent.trim();
 
+      t.teams = t.teams || [];
       t.teams.push({
         id: 'tm-' + Date.now(),
         name,
@@ -1437,13 +1462,14 @@
       const t = getActiveTournament();
       const grid = document.getElementById('teams-directory-grid');
       if (!grid) return;
-      if (!t || !t.teams.length) {
+      const teams = t?.teams || [];
+      if (!t || !teams.length) {
         grid.innerHTML = `<div class="col-span-full stadium-card rounded-2xl p-6 text-center text-xs text-zinc-400">Aún no hay equipos inscritos${t ? ` en "${t.name}"` : ''}. Usa el formulario de la izquierda para dar de alta el primero con su logotipo.</div>`;
         return;
       }
-      grid.innerHTML = t.teams.map(tm => {
-        const cat = t.categories.find(c => c.id === tm.categoryId);
-        const roster = t.players.filter(p => p.teamId === tm.id);
+      grid.innerHTML = teams.map(tm => {
+        const cat = (t.categories || []).find(c => c.id === tm.categoryId);
+        const roster = (t.players || []).filter(p => p.teamId === tm.id);
         return `
           <div class="stadium-card rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between gap-2">
@@ -1495,14 +1521,15 @@
       const q = (document.getElementById('tournament-search-input')?.value || '').toLowerCase().trim();
       const sort = document.getElementById('tournament-sort-select')?.value || 'upcoming';
 
-      let list = state.tournaments.filter(t => {
+      let list = (state.tournaments || []).filter(t => {
+        const cats = t.categories || [];
         const matchesTab = state.catalogFilter === 'history' ? t.status === 'history' : t.status !== 'history';
-        const blob = `${t.name} ${t.league} ${t.venue} ${t.categories.map(c => c.name).join(' ')}`.toLowerCase();
+        const blob = `${t.name} ${t.league} ${t.venue} ${cats.map(c => c.name).join(' ')}`.toLowerCase();
         return matchesTab && (!q || blob.includes(q));
       });
 
       if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
-      if (sort === 'categories') list.sort((a, b) => b.categories.length - a.categories.length);
+      if (sort === 'categories') list.sort((a, b) => (b.categories?.length || 0) - (a.categories?.length || 0));
 
       if (countEl) countEl.textContent = `${list.length} torneo${list.length === 1 ? '' : 's'} disponible${list.length === 1 ? '' : 's'}`;
 
@@ -1517,6 +1544,9 @@
       }
 
       grid.innerHTML = list.map(t => {
+        const cats = t.categories || [];
+        const teams = t.teams || [];
+        const players = t.players || [];
         const isSelected = t.id === state.activeTournamentId;
         const statusBadge = t.status === 'active'
           ? '<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-[11px] font-extrabold text-emerald-300">● Activo</span>'
@@ -1530,24 +1560,24 @@
             ` : ''}
             <div class="relative z-10 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold text-purple-300">${t.league}</span>
+                <span class="text-xs font-bold text-purple-300">${t.league || ''}</span>
                 ${statusBadge}
               </div>
               <h3 class="font-display text-2xl sm:text-3xl font-black uppercase text-white leading-none">${t.name}</h3>
-              <p class="text-xs text-zinc-300">📅 ${t.dates} • 📍 ${t.venue}</p>
+              <p class="text-xs text-zinc-300">📅 ${t.dates || ''} • 📍 ${t.venue || ''}</p>
               <div class="flex flex-wrap gap-1.5 pt-1">
-                <span class="px-2 py-0.5 rounded bg-obsidian/90 border border-slateBorder text-[11px] text-zinc-200">${t.format}</span>
-                <span class="px-2 py-0.5 rounded bg-obsidian/90 border border-slateBorder text-[11px] text-zinc-200">${t.durationLabel}</span>
+                <span class="px-2 py-0.5 rounded bg-obsidian/90 border border-slateBorder text-[11px] text-zinc-200">${t.format || '5v5 IFAF'}</span>
+                <span class="px-2 py-0.5 rounded bg-obsidian/90 border border-slateBorder text-[11px] text-zinc-200">${t.durationLabel || ''}</span>
               </div>
-              <p class="text-xs text-zinc-200 pt-1"><strong>Categorías:</strong> ${t.categories.map(c => c.name).join(', ')}</p>
-              ${t.teams.length ? `
+              <p class="text-xs text-zinc-200 pt-1"><strong>Categorías:</strong> ${cats.map(c => c.name).join(', ')}</p>
+              ${teams.length ? `
                 <div class="flex items-center gap-1.5 pt-1">
-                  ${t.teams.slice(0, 6).map(tm => `<img src="${getTeamLogoSrc(tm)}" title="${tm.name}" class="w-7 h-7 rounded-lg object-cover border border-purple-400/40 bg-obsidian" />`).join('')}
+                  ${teams.slice(0, 6).map(tm => `<img src="${getTeamLogoSrc(tm)}" title="${tm.name}" class="w-7 h-7 rounded-lg object-cover border border-purple-400/40 bg-obsidian" />`).join('')}
                 </div>
               ` : ''}
             </div>
             <div class="relative z-10 flex items-center justify-between pt-3 border-t border-slateBorder/70">
-              <span class="text-[11px] text-zinc-300">${t.teams.length} equipos • ${t.players.length} jugadores</span>
+              <span class="text-[11px] text-zinc-300">${teams.length} equipos • ${players.length} jugadores</span>
               <button onclick="selectActiveTournament('${t.id}', true)" class="px-4 py-2 rounded-xl bg-electricPurple hover:bg-electricPurpleHover text-xs font-extrabold text-white transition shadow">
                 Ver detalle →
               </button>
@@ -1560,7 +1590,7 @@
     function selectActiveTournament(id, scrollToCenter = false) {
       state.activeTournamentId = id;
       const t = getActiveTournament();
-      if (t && t.games.length && !t.games.some(g => g.id === state.selectedGameId)) {
+      if (t && (t.games || []).length && !t.games.some(g => g.id === state.selectedGameId)) {
         state.selectedGameId = t.games[0].id;
       }
       saveState();
@@ -1621,16 +1651,22 @@
         return;
       }
 
+      const games = t.games || [];
+      const teams = t.teams || [];
+      const players = t.players || [];
+      const cats = t.categories || [];
+
       if (titleEl) titleEl.textContent = t.name;
       if (metaEl) metaEl.textContent = `${t.league} • ${t.venue}`;
 
       if (scoreGrid) {
-        if (!t.games.length) {
+        if (!games.length) {
           scoreGrid.innerHTML = `<div class="col-span-full p-6 rounded-2xl bg-obsidian/90 border border-slateBorder text-center text-xs text-zinc-400">No hay partidos programados aún en ${t.name}.</div>`;
         } else {
-          scoreGrid.innerHTML = t.games.map(g => {
-            const home = t.teams.find(tm => tm.id === g.homeTeamId) || { name: 'Local', color: '#7C3AED' };
-            const away = t.teams.find(tm => tm.id === g.awayTeamId) || { name: 'Visita', color: '#A855F7' };
+          scoreGrid.innerHTML = games.map(g => {
+            const home = teams.find(tm => tm.id === g.homeTeamId) || { name: 'Local', color: '#7C3AED' };
+            const away = teams.find(tm => tm.id === g.awayTeamId) || { name: 'Visita', color: '#A855F7' };
+            const plays = g.plays || [];
             return `
               <div class="rounded-2xl bg-obsidian/90 backdrop-blur-sm border border-electricPurple/40 p-4 space-y-3">
                 <div class="flex items-center justify-between text-[11px]">
@@ -1641,7 +1677,7 @@
                   <div class="flex flex-col items-center">
                     <img src="${getTeamLogoSrc(home)}" alt="${home.name}" class="w-12 h-12 rounded-2xl object-cover border border-purple-400/40 bg-slateDark mb-1.5 shadow" />
                     <p class="font-display text-lg sm:text-xl font-black uppercase text-white leading-tight">${home.name}</p>
-                    <p class="text-[10px] text-purple-300 mt-0.5">TF: ${'●'.repeat(g.homeTimeouts)}${'○'.repeat(2 - g.homeTimeouts)}</p>
+                    <p class="text-[10px] text-purple-300 mt-0.5">TF: ${'●'.repeat(g.homeTimeouts || 0)}${'○'.repeat(Math.max(0, 2 - (g.homeTimeouts || 0)))}</p>
                   </div>
                   <div class="bg-slateDark rounded-xl py-2 px-3 border border-slateBorder">
                     <div class="font-numeric text-3xl font-black text-white">${g.homeScore} - ${g.awayScore}</div>
@@ -1650,11 +1686,11 @@
                   <div class="flex flex-col items-center">
                     <img src="${getTeamLogoSrc(away)}" alt="${away.name}" class="w-12 h-12 rounded-2xl object-cover border border-purple-400/40 bg-slateDark mb-1.5 shadow" />
                     <p class="font-display text-lg sm:text-xl font-black uppercase text-white leading-tight">${away.name}</p>
-                    <p class="text-[10px] text-purple-300 mt-0.5">TF: ${'●'.repeat(g.awayTimeouts)}${'○'.repeat(2 - g.awayTimeouts)}</p>
+                    <p class="text-[10px] text-purple-300 mt-0.5">TF: ${'●'.repeat(g.awayTimeouts || 0)}${'○'.repeat(Math.max(0, 2 - (g.awayTimeouts || 0)))}</p>
                   </div>
                 </div>
                 <div class="text-[11px] text-zinc-400 border-t border-slateBorder/70 pt-2">
-                  Última jugada: <span class="text-zinc-200">${g.plays[0]?.desc || 'Inicio de encuentro'}</span>
+                  Última jugada: <span class="text-zinc-200">${plays[0]?.desc || 'Inicio de encuentro'}</span>
                 </div>
               </div>
             `;
@@ -1663,9 +1699,9 @@
       }
 
       if (tbody) {
-        const rows = t.teams.map(tm => {
+        const rows = teams.map(tm => {
           let jj = 0, jg = 0, jp = 0, pf = 0, pc = 0, yds = 0;
-          t.games.forEach(g => {
+          games.forEach(g => {
             if (g.homeTeamId === tm.id) {
               jj++; pf += g.homeScore; pc += g.awayScore; yds += (g.homeYards || 0);
               if (g.homeScore > g.awayScore) jg++; else if (g.homeScore < g.awayScore) jp++;
@@ -1675,7 +1711,7 @@
             }
           });
           const pct = jj ? (jg / jj).toFixed(3) : '.000';
-          const cat = t.categories.find(c => c.id === tm.categoryId);
+          const cat = cats.find(c => c.id === tm.categoryId);
           return { tm, catName: cat ? cat.name : 'Libre', jj, jg, jp, pf, pc, dif: pf - pc, yds, pct };
         }).sort((a, b) => b.jg - a.jg || b.dif - a.dif);
 
@@ -1704,19 +1740,19 @@
           { title: '🛡️ Intercepciones', key: 'int', unit: 'INT' }
         ];
         leadersBox.innerHTML = categories.map(c => {
-          const top = [...t.players].sort((a, b) => (b.stats[c.key] || 0) - (a.stats[c.key] || 0)).slice(0, 4);
+          const top = [...players].sort((a, b) => (b.stats?.[c.key] || 0) - (a.stats?.[c.key] || 0)).slice(0, 4);
           return `
             <div class="rounded-2xl bg-obsidian/90 backdrop-blur-sm border border-slateBorder p-4 space-y-2.5">
               <h4 class="font-display text-lg font-extrabold uppercase text-purple-200">${c.title}</h4>
               ${top.length ? top.map((p, i) => {
-                const tm = t.teams.find(x => x.id === p.teamId);
+                const tm = teams.find(x => x.id === p.teamId);
                 return `
                   <div onclick="openPlayerProfileModal('${p.id}')" class="flex items-center justify-between gap-2 p-2 rounded-xl bg-slateDark/80 hover:bg-electricPurple/20 cursor-pointer text-xs">
                     <div class="flex items-center gap-2 min-w-0">
                       <img src="${getTeamLogoSrc(tm)}" class="w-6 h-6 rounded-md object-cover shrink-0" />
                       <span class="truncate text-white font-semibold">${i + 1}. #${p.jersey} ${p.name.split(' ')[0]}</span>
                     </div>
-                    <span class="font-numeric font-extrabold text-neonViolet shrink-0">${p.stats[c.key] || 0} ${c.unit}</span>
+                    <span class="font-numeric font-extrabold text-neonViolet shrink-0">${p.stats?.[c.key] || 0} ${c.unit}</span>
                   </div>
                 `;
               }).join('') : '<p class="text-xs text-zinc-500">Sin registros</p>'}
@@ -1726,8 +1762,8 @@
       }
 
       if (rostersBox) {
-        rostersBox.innerHTML = t.teams.map(tm => {
-          const roster = t.players.filter(p => p.teamId === tm.id);
+        rostersBox.innerHTML = teams.map(tm => {
+          const roster = players.filter(p => p.teamId === tm.id);
           return `
             <div class="rounded-2xl bg-obsidian/90 backdrop-blur-sm border border-slateBorder p-4 space-y-3">
               <div class="flex items-center justify-between gap-2">
@@ -1744,7 +1780,7 @@
                         <p class="text-[10px] text-zinc-400">${p.pos} • ${p.age} años • ${p.idDocType}</p>
                       </div>
                     </div>
-                    <span class="font-numeric font-bold text-purple-300">${p.stats.pts} PTS</span>
+                    <span class="font-numeric font-bold text-purple-300">${p.stats?.pts || 0} PTS</span>
                   </div>
                 `).join('') || '<p class="text-xs text-zinc-500">Sin jugadores inscritos</p>'}
               </div>
@@ -1840,7 +1876,7 @@
                   <button type="submit" class="w-full py-3 rounded-xl bg-neonViolet text-white font-display text-lg font-extrabold uppercase">+ Guardar Categoría con Regla CURP</button>
                 </form>
                 <div class="flex flex-wrap gap-1.5 pt-2">
-                  ${t.categories.map(c => `<span class="px-2.5 py-1 rounded-lg bg-obsidian border border-slateBorder text-[11px] text-purple-200">${c.name} (${c.gender} • ${c.minAge}-${c.maxAge}a)</span>`).join('')}
+                  ${(t.categories || []).map(c => `<span class="px-2.5 py-1 rounded-lg bg-obsidian border border-slateBorder text-[11px] text-purple-200">${c.name} (${c.gender} • ${c.minAge}-${c.maxAge}a)</span>`).join('')}
                 </div>
                 <div class="p-3.5 rounded-2xl bg-obsidian border border-slateBorder space-y-2 text-xs mt-3">
                   <div class="flex items-center justify-between">
@@ -1892,6 +1928,7 @@
       const gender = document.getElementById('new-cat-gender').value;
       const minAge = parseInt(document.getElementById('new-cat-min').value, 10);
       const maxAge = parseInt(document.getElementById('new-cat-max').value, 10);
+      t.categories = t.categories || [];
       t.categories.push({ id: 'cat-' + Date.now(), name, gender, minAge, maxAge });
       saveState();
       renderAll();
@@ -1913,7 +1950,8 @@
         return;
       }
       const t = getActiveTournament();
-      if (!t || t.teams.length < 2) {
+      const teams = t?.teams || [];
+      if (!t || teams.length < 2) {
         box.innerHTML = `<div class="stadium-card rounded-3xl p-8 max-w-lg mx-auto text-center text-xs text-zinc-400">Para programar un partido necesitas tener un torneo activo y al menos 2 equipos inscritos en el Módulo 2.</div>`;
         return;
       }
@@ -1925,13 +1963,13 @@
               <div>
                 <label class="block font-bold text-zinc-300 mb-1">Equipo Local</label>
                 <select id="sched-home" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-white">
-                  ${t.teams.map(tm => `<option value="${tm.id}">${tm.name}</option>`).join('')}
+                  ${teams.map(tm => `<option value="${tm.id}">${tm.name}</option>`).join('')}
                 </select>
               </div>
               <div>
                 <label class="block font-bold text-zinc-300 mb-1">Equipo Visitante</label>
                 <select id="sched-away" class="w-full px-3 py-2.5 rounded-xl bg-obsidian border border-slateBorder text-white">
-                  ${t.teams.slice().reverse().map(tm => `<option value="${tm.id}">${tm.name}</option>`).join('')}
+                  ${teams.slice().reverse().map(tm => `<option value="${tm.id}">${tm.name}</option>`).join('')}
                 </select>
               </div>
             </div>
@@ -1953,9 +1991,10 @@
       const awayTeamId = document.getElementById('sched-away').value;
       if (homeTeamId === awayTeamId) return showToast('Selecciona dos equipos distintos.', 'red');
       const id = 'g-' + Date.now();
+      t.games = t.games || [];
       t.games.push({
         id,
-        categoryId: t.categories[0]?.id || '',
+        categoryId: t.categories?.[0]?.id || '',
         homeTeamId,
         awayTeamId,
         field: document.getElementById('sched-field').value.trim(),
@@ -2001,16 +2040,19 @@
       }
 
       const t = getActiveTournament();
-      const game = t?.games.find(g => g.id === state.selectedGameId) || t?.games[0];
+      const games = t?.games || [];
+      const game = games.find(g => g.id === state.selectedGameId) || games[0];
       if (!t || !game) {
         box.innerHTML = `<div class="stadium-card rounded-3xl p-8 text-center text-xs text-zinc-400">No hay partidos programados todavía. Crea un torneo, inscribe 2 equipos y programa un partido en Módulo 1.</div>`;
         return;
       }
 
-      const home = t.teams.find(tm => tm.id === game.homeTeamId) || { id: '', name: 'Local' };
-      const away = t.teams.find(tm => tm.id === game.awayTeamId) || { id: '', name: 'Visita' };
-      const homeRoster = t.players.filter(p => p.teamId === home.id);
-      const awayRoster = t.players.filter(p => p.teamId === away.id);
+      const teams = t.teams || [];
+      const players = t.players || [];
+      const home = teams.find(tm => tm.id === game.homeTeamId) || { id: '', name: 'Local' };
+      const away = teams.find(tm => tm.id === game.awayTeamId) || { id: '', name: 'Visita' };
+      const homeRoster = players.filter(p => p.teamId === home.id);
+      const awayRoster = players.filter(p => p.teamId === away.id);
 
       box.innerHTML = `
         <div class="space-y-6">
@@ -2018,9 +2060,9 @@
             <div class="flex items-center gap-2">
               <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-xs font-extrabold text-emerald-300">OFICIAL: ${state.currentUser.name}</span>
               <select onchange="state.selectedGameId=this.value; renderRefereeConsole();" class="px-3 py-1.5 rounded-xl bg-obsidian border border-slateBorder text-xs font-bold text-white">
-                ${t.games.map(g => {
-                  const h = t.teams.find(x => x.id === g.homeTeamId)?.name || 'Local';
-                  const a = t.teams.find(x => x.id === g.awayTeamId)?.name || 'Visita';
+                ${games.map(g => {
+                  const h = teams.find(x => x.id === g.homeTeamId)?.name || 'Local';
+                  const a = teams.find(x => x.id === g.awayTeamId)?.name || 'Visita';
                   return `<option value="${g.id}" ${g.id === game.id ? 'selected' : ''}>${h} vs ${a}</option>`;
                 }).join('')}
               </select>
@@ -2056,7 +2098,7 @@
                     <div class="space-y-2.5">
                       ${side.roster.map(p => {
                         const present = !!(game.attendance && game.attendance[p.id]);
-                        const catName = t.categories.find(c => c.id === p.categoryId)?.name || 'Libre';
+                        const catName = (t.categories || []).find(c => c.id === p.categoryId)?.name || 'Libre';
                         return `
                           <div class="p-3 rounded-2xl bg-obsidian border ${present ? 'border-emerald-500/60' : 'border-slateBorder'} flex items-center justify-between gap-3">
                             <div class="flex items-center gap-2.5 min-w-0">
@@ -2086,8 +2128,8 @@
                     <img src="${getTeamLogoSrc(home)}" class="w-11 h-11 rounded-xl object-cover border border-purple-400/40 mb-1" />
                     <p class="font-display text-lg font-black uppercase text-white leading-tight">${home.name}</p>
                     <p class="font-numeric text-4xl font-black text-neonViolet my-1">${game.homeScore}</p>
-                    <p class="text-[11px] text-zinc-300">TF: ${'●'.repeat(game.homeTimeouts)}${'○'.repeat(2 - game.homeTimeouts)}</p>
-                    <button onclick="callTeamTimeout('${game.id}', 'home')" ${game.homeTimeouts <= 0 ? 'disabled' : ''} class="mt-2 px-2.5 py-1 rounded-lg bg-amber-600/80 disabled:opacity-40 text-[10px] font-extrabold text-white">⏸️ Pedir TF Local</button>
+                    <p class="text-[11px] text-zinc-300">TF: ${'●'.repeat(game.homeTimeouts || 0)}${'○'.repeat(Math.max(0, 2 - (game.homeTimeouts || 0)))}</p>
+                    <button onclick="callTeamTimeout('${game.id}', 'home')" ${(game.homeTimeouts || 0) <= 0 ? 'disabled' : ''} class="mt-2 px-2.5 py-1 rounded-lg bg-amber-600/80 disabled:opacity-40 text-[10px] font-extrabold text-white">⏸️ Pedir TF Local</button>
                   </div>
                   <div class="space-y-1">
                     <span class="px-2 py-0.5 rounded bg-electricPurple/20 text-[10px] font-bold text-purple-200">${game.half}M IFAF</span>
@@ -2099,8 +2141,8 @@
                     <img src="${getTeamLogoSrc(away)}" class="w-11 h-11 rounded-xl object-cover border border-purple-400/40 mb-1" />
                     <p class="font-display text-lg font-black uppercase text-white leading-tight">${away.name}</p>
                     <p class="font-numeric text-4xl font-black text-purple-300 my-1">${game.awayScore}</p>
-                    <p class="text-[11px] text-zinc-300">TF: ${'●'.repeat(game.awayTimeouts)}${'○'.repeat(2 - game.awayTimeouts)}</p>
-                    <button onclick="callTeamTimeout('${game.id}', 'away')" ${game.awayTimeouts <= 0 ? 'disabled' : ''} class="mt-2 px-2.5 py-1 rounded-lg bg-amber-600/80 disabled:opacity-40 text-[10px] font-extrabold text-white">⏸️ Pedir TF Visita</button>
+                    <p class="text-[11px] text-zinc-300">TF: ${'●'.repeat(game.awayTimeouts || 0)}${'○'.repeat(Math.max(0, 2 - (game.awayTimeouts || 0)))}</p>
+                    <button onclick="callTeamTimeout('${game.id}', 'away')" ${(game.awayTimeouts || 0) <= 0 ? 'disabled' : ''} class="mt-2 px-2.5 py-1 rounded-lg bg-amber-600/80 disabled:opacity-40 text-[10px] font-extrabold text-white">⏸️ Pedir TF Visita</button>
                   </div>
                 </div>
 
@@ -2113,7 +2155,7 @@
 
                 <div class="bg-obsidian rounded-2xl p-3 border border-slateBorder max-h-44 overflow-y-auto space-y-1.5 text-xs">
                   <p class="text-[10px] uppercase font-bold text-zinc-400">Bitácora del Encuentro</p>
-                  ${game.plays.map(p => `<div class="p-2 rounded-lg bg-slateDark text-zinc-200 flex justify-between"><span>${p.desc}</span><span class="font-numeric text-zinc-400">${p.time}</span></div>`).join('')}
+                  ${(game.plays || []).map(p => `<div class="p-2 rounded-lg bg-slateDark text-zinc-200 flex justify-between"><span>${p.desc}</span><span class="font-numeric text-zinc-400">${p.time}</span></div>`).join('')}
                 </div>
               </div>
 
@@ -2186,12 +2228,13 @@
     function togglePlayerAttendance(gameId, playerId) {
       const t = getActiveTournament();
       if (!t) return;
-      const game = t.games.find(g => g.id === gameId);
-      const player = t.players.find(p => p.id === playerId);
+      const game = (t.games || []).find(g => g.id === gameId);
+      const player = (t.players || []).find(p => p.id === playerId);
       if (!game || !player) return;
       game.attendance = game.attendance || {};
       const next = !game.attendance[playerId];
       game.attendance[playerId] = next;
+      player.stats = player.stats || { pj: 0, pts: 0, yds: 0, td: 0, passTd: 0, int: 0, sacks: 0, flags: 0 };
       player.stats.pj = Math.max(0, (player.stats.pj || 0) + (next ? 1 : -1));
       saveState();
       renderRefereeConsole();
@@ -2200,12 +2243,13 @@
     function markAllTeamPresent(gameId, teamId) {
       const t = getActiveTournament();
       if (!t) return;
-      const game = t.games.find(g => g.id === gameId);
+      const game = (t.games || []).find(g => g.id === gameId);
       if (!game) return;
       game.attendance = game.attendance || {};
-      t.players.filter(p => p.teamId === teamId).forEach(p => {
+      (t.players || []).filter(p => p.teamId === teamId).forEach(p => {
         if (!game.attendance[p.id]) {
           game.attendance[p.id] = true;
+          p.stats = p.stats || { pj: 0, pts: 0, yds: 0, td: 0, passTd: 0, int: 0, sacks: 0, flags: 0 };
           p.stats.pj = (p.stats.pj || 0) + 1;
         }
       });
@@ -2215,7 +2259,7 @@
     }
 
     function startGame25s(gameId) {
-      const g = getActiveTournament()?.games.find(x => x.id === gameId);
+      const g = (getActiveTournament()?.games || []).find(x => x.id === gameId);
       if (!g) return;
       g.playSeconds = 25;
       g.playRunning = true;
@@ -2225,7 +2269,7 @@
     }
 
     function snapPlay(gameId) {
-      const g = getActiveTournament()?.games.find(x => x.id === gameId);
+      const g = (getActiveTournament()?.games || []).find(x => x.id === gameId);
       if (!g) return;
       g.gameRunning = true;
       g.playRunning = false;
@@ -2234,7 +2278,7 @@
     }
 
     function stopPlayAndReset25(gameId) {
-      const g = getActiveTournament()?.games.find(x => x.id === gameId);
+      const g = (getActiveTournament()?.games || []).find(x => x.id === gameId);
       if (!g) return;
       g.playSeconds = 25;
       g.playRunning = true;
@@ -2243,10 +2287,10 @@
     }
 
     function toggleHalf(gameId) {
-      const g = getActiveTournament()?.games.find(x => x.id === gameId);
+      const g = (getActiveTournament()?.games || []).find(x => x.id === gameId);
       if (!g) return;
       g.half = g.half === 1 ? 2 : 1;
-      g.gameSeconds = g.halfMinutes * 60;
+      g.gameSeconds = (g.halfMinutes || 20) * 60;
       g.gameRunning = false;
       g.playSeconds = 25;
       g.playRunning = false;
@@ -2257,7 +2301,7 @@
     }
 
     function callTeamTimeout(gameId, side) {
-      const g = getActiveTournament()?.games.find(x => x.id === gameId);
+      const g = (getActiveTournament()?.games || []).find(x => x.id === gameId);
       if (!g) return;
       if (side === 'home' && g.homeTimeouts > 0) g.homeTimeouts--;
       else if (side === 'away' && g.awayTimeouts > 0) g.awayTimeouts--;
@@ -2274,11 +2318,11 @@
     function recordJerseyPlay(gameId, type) {
       const t = getActiveTournament();
       if (!t) return;
-      const g = t.games.find(x => x.id === gameId);
+      const g = (t.games || []).find(x => x.id === gameId);
       if (!g) return;
       const side = state.refActiveSide;
       const teamId = side === 'home' ? g.homeTeamId : g.awayTeamId;
-      const roster = t.players.filter(p => p.teamId === teamId);
+      const roster = (t.players || []).filter(p => p.teamId === teamId);
       const findByJ = (elId) => {
         const val = document.getElementById(elId)?.value.trim();
         return val ? roster.find(p => String(p.jersey) === String(val)) : null;
@@ -2330,6 +2374,7 @@
         if (['TD_PASS', 'TD_RUN', 'YARDS'].includes(type)) g.awayYards = (g.awayYards || 0) + yds;
       }
 
+      g.plays = g.plays || [];
       g.plays.unshift({ id: 'p-' + Date.now(), time: `${formatClock(g.gameSeconds)} ${g.half}M`, teamSide: side, desc });
       saveState();
       renderAll();
@@ -2338,8 +2383,8 @@
 
     setInterval(() => {
       let dirty = false;
-      state.tournaments.forEach(t => {
-        t.games.forEach(g => {
+      (state.tournaments || []).forEach(t => {
+        (t.games || []).forEach(g => {
           if (g.gameRunning && g.gameSeconds > 0) {
             g.gameSeconds--;
             dirty = true;
@@ -2379,9 +2424,9 @@
     function openPlayerProfileModal(playerId) {
       const t = getActiveTournament();
       if (!t) return;
-      const p = t.players.find(x => x.id === playerId);
+      const p = (t.players || []).find(x => x.id === playerId);
       if (!p) return;
-      const team = t.teams.find(tm => tm.id === p.teamId);
+      const team = (t.teams || []).find(tm => tm.id === p.teamId);
       const body = document.getElementById('player-profile-body');
       body.innerHTML = `
         <div class="flex flex-col sm:flex-row items-center gap-4">
@@ -2396,10 +2441,10 @@
           </div>
         </div>
         <div class="grid grid-cols-4 gap-2 text-center">
-          <div class="p-2.5 rounded-xl bg-obsidian border border-slateBorder"><p class="text-[10px] text-zinc-400">PJ</p><p class="font-numeric text-lg font-black text-white">${p.stats.pj}</p></div>
-          <div class="p-2.5 rounded-xl bg-obsidian border border-slateBorder"><p class="text-[10px] text-zinc-400">PTS</p><p class="font-numeric text-lg font-black text-neonViolet">${p.stats.pts}</p></div>
-          <div class="p-2.5 rounded-xl bg-obsidian border border-slateBorder"><p class="text-[10px] text-zinc-400">YDS</p><p class="font-numeric text-lg font-black text-emerald-400">${p.stats.yds}</p></div>
-          <div class="p-2.5 rounded-xl bg-obsidian border border-slateBorder"><p class="text-[10px] text-zinc-400">INT/SACK</p><p class="font-numeric text-lg font-black text-amber-300">${p.stats.int}/${p.stats.sacks}</p></div>
+          <div class="p-2.5 rounded-xl bg-obsidian border border-slateBorder"><p class="text-[10px] text-zinc-400">PJ</p><p class="font-numeric text-lg font-black text-white">${p.stats?.pj || 0}</p></div>
+          <div class="p-2.5 rounded-xl bg-obsidian border border-slateBorder"><p class="text-[10px] text-zinc-400">PTS</p><p class="font-numeric text-lg font-black text-neonViolet">${p.stats?.pts || 0}</p></div>
+          <div class="p-2.5 rounded-xl bg-obsidian border border-slateBorder"><p class="text-[10px] text-zinc-400">YDS</p><p class="font-numeric text-lg font-black text-emerald-400">${p.stats?.yds || 0}</p></div>
+          <div class="p-2.5 rounded-xl bg-obsidian border border-slateBorder"><p class="text-[10px] text-zinc-400">INT/SACK</p><p class="font-numeric text-lg font-black text-amber-300">${p.stats?.int || 0}/${p.stats?.sacks || 0}</p></div>
         </div>
         <div class="space-y-1.5">
           <p class="text-xs font-bold text-amber-300">${p.idDocType} Adjunta:</p>
@@ -2493,10 +2538,11 @@
         try {
           const parsed = JSON.parse(reader.result);
           const incoming = parsed.state || parsed;
-          if (!incoming || !Array.isArray(incoming.tournaments)) {
+          if (!incoming || !incoming.tournaments) {
             return showToast('Archivo de respaldo inválido.', 'red');
           }
-          incoming.tournaments.forEach(incT => {
+          const incomingList = normalizeTourneyList(incoming.tournaments);
+          incomingList.forEach(incT => {
             const localT = state.tournaments.find(t => t.id === incT.id);
             if (!localT) {
               state.tournaments.push(incT);
@@ -2575,19 +2621,22 @@
         return;
       }
 
+      const cats = t.categories || [];
+      const teams = t.teams || [];
+
       if (gSel) {
         gSel.innerHTML = state.tournaments.map(tour => `<option value="${tour.id}" ${tour.id === t.id ? 'selected' : ''}>${tour.name}</option>`).join('');
       }
       if (teamCatSel) {
-        teamCatSel.innerHTML = t.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        teamCatSel.innerHTML = cats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
       }
       if (plTeamSel) {
-        plTeamSel.innerHTML = t.teams.length
-          ? t.teams.map(tm => `<option value="${tm.id}">${tm.name} (${tm.code})</option>`).join('')
+        plTeamSel.innerHTML = teams.length
+          ? teams.map(tm => `<option value="${tm.id}">${tm.name} (${tm.code})</option>`).join('')
           : `<option value="">Registra un equipo primero</option>`;
       }
       if (plCatSel) {
-        plCatSel.innerHTML = t.categories.map(c => `<option value="${c.id}">${c.name} (${c.gender} • ${c.minAge}-${c.maxAge}a)</option>`).join('');
+        plCatSel.innerHTML = cats.map(c => `<option value="${c.id}">${c.name} (${c.gender} • ${c.minAge}-${c.maxAge}a)</option>`).join('');
       }
     }
 
