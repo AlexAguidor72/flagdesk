@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flagdesk-offline-cache-v4';
+const CACHE_NAME = 'flagdesk-offline-cache-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
